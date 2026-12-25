@@ -1,0 +1,25 @@
+title("Cathedral alto")
+# Keep a little pitch connection across short gaps, and breathe after rests.
+rate = knob("Vibrato rate", default=5.65, minimum=5.32, maximum=5.94)
+depth = knob("Vibrato", default=0.010, minimum=0.006, maximum=0.014)
+pace = knob("Vowel rate", default=0.087, minimum=0.059, maximum=0.114)
+start = knob("Vowel phase", default=0.04, minimum=0.0, maximum=1.0)
+art = knob("Articulation", default=0.35, minimum=0.12, maximum=0.58)
+effort = knob("Effort", default=0.54, minimum=0.43, maximum=0.68)
+
+line = phrase_pitch(freq=pitch, gate=gate, glide_ms=9, gap_ms=78)
+drift = sweep4(rate=0.38, start=0.13, a=-0.04, b=0.024, c=-0.016, d=0.047)
+breath = adsr(gate=gate, attack=0.048, decay=0.23, sustain=0.81, release=0.094)
+bloom = adsr(gate=gate, attack=0.245, decay=0.31, sustain=0.93, release=0.049)
+tone = lf(freq=transpose(line, drift), effort=effort + 0.08 * bloom, jitter=0.0023, rate=rate, depth=depth * bloom * bloom)
+air = white_noise(level=0.012 + 0.031 * (1 - bloom))
+source = sum(signal1=tone, signal2=air)
+
+# Move from ah to oh, oo and eh. Each column is a vowel.
+f1 = sweep4(rate=pace, start=start, a=820, b=540, c=385, d=595)
+f2 = sweep4(rate=pace, start=start, a=1360, b=1010, c=920, d=2010)
+f3 = sweep4(rate=pace, start=start, a=2950, b=2760, c=2500, d=2890)
+body = formant(signal=source, center=f1 - 180 * art * (1 - breath), width=135)
+mouth = formant(signal=source, center=f2, width=155)
+ring = formant(signal=source, center=f3, width=245)
+output((body + 0.84 * mouth + 0.45 * ring) * breath)

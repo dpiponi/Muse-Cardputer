@@ -1,0 +1,7 @@
+title("Plastic keys")
+width = knob("Width", default=0.24, minimum=0.18, maximum=0.36)
+tone = pulse(freq=pitch, width=width)
+upper = pulse(freq=transpose(pitch, 12.09), width=0.46)
+key = adsr(gate=gate, attack=0.002, decay=0.063, sustain=0.12, release=0.038)
+cheap = one_pole(signal=tone + 0.46 * upper, amount=0.29)
+output(key * cheap)

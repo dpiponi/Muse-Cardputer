@@ -1,0 +1,16 @@
+title("Choir Ah")
+# A single throat. Let the jaw open and vibrato settle in after the onset.
+depth = knob("Vibrato", default=0.009, minimum=0.0, maximum=0.017)
+# Scale the jaw movement around its resting vowel, independently of vibrato.
+art = knob("Articulation", default=0.25, minimum=0.0, maximum=1.0)
+jaw = adsr(gate=gate, attack=0.115, decay=0.16, sustain=0.92, release=0.12)
+tone = glottal(freq=pitch, rate=5.1, depth=depth * jaw)
+air = white_noise(level=0.016)
+source = sum(signal1=tone, signal2=air)
+
+# Only the resonances carry the breath and vocal fold pulses to the output.
+body = formant(signal=source, center=490 + 315 * (0.92 + art * (jaw - 0.92)), width=100)
+throat = formant(signal=source, center=990 + 225 * (0.92 + art * (jaw - 0.92)), width=115)
+ring = formant(signal=source, center=2650, width=210)
+breath = adsr(gate=gate, attack=0.063, decay=0.21, sustain=0.83, release=0.18)
+output((body + 0.83 * throat + 0.44 * ring) * breath)

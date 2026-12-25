@@ -1,0 +1,8 @@
+title("Amber cell")
+speed = knob("Sweep", default=0.041, minimum=0.019, maximum=0.063)
+tide = lfo_sin(rate=speed, sync=0)
+accent = accent_cycle(trigger=gate, length=5, offset=0)
+wave = pulse(freq=pitch, width=0.32 + 0.14 * tide)
+env = adsr(gate=gate, attack=0.004, decay=0.094, sustain=0.14, release=0.059)
+filter = svf_lowpass(signal=wave, freq=pitch + 0.14 * env + 0.075 * tide + 0.096 * accent, resonance=0.51)
+output(filter * env * (0.49 + 0.34 * accent))

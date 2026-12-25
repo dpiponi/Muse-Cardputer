@@ -1,0 +1,6 @@
+title("italo-disco lead")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.006, decay=0.18, sustain=0.25, release=0.12, gate=gate)
+filtered = svf_lowpass(freq=0.34, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

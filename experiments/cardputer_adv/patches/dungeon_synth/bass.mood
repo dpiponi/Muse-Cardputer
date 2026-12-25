@@ -1,0 +1,8 @@
+title("dungeon_synth bass")
+osc = audio_sin(freq=pitch, sync=0)
+env = adsr(attack=0.08, decay=0.3, sustain=0.75, release=0.35, gate=gate)
+sweep = vca(cv=0.02, signal=env)
+cutoff = sum(signal1=0.18, signal2=sweep)
+filtered = svf_lowpass(freq=cutoff, resonance=0.12, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

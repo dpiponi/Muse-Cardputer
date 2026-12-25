@@ -1,0 +1,14 @@
+title("Glass keys")
+
+# 19 semitones gives an octave plus a fifth. Vary it slightly for shimmer.
+interval = knob("Interval", default=19, minimum=18.95, maximum=19.05)
+shine = knob("Shine", default=0.55, minimum=0.2, maximum=0.8)
+ring = knob("Ring", default=0.18, minimum=0.08, maximum=0.35)
+tail = knob("Tail", default=0.32, minimum=0.15, maximum=0.55)
+
+# The upper tone fades faster than the body of the note.
+body = audio_sin(freq=pitch, sync=0)
+chime = audio_sin(freq=transpose(pitch, interval), sync=0)
+strike = adsr(gate=gate, attack=0.002, decay=ring, sustain=0, release=0.06)
+volume = adsr(gate=gate, attack=0.005, decay=0.35, sustain=0.4, release=tail)
+output(volume * (body + shine * strike * chime) * 0.55)

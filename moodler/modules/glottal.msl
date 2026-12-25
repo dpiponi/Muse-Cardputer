@@ -1,0 +1,38 @@
+// Approximate derivative of glottal flow. A slow opening, faster
+// closure and closed interval replace a saw's continuous ramp.
+double phase;
+double increment;
+double wobble;
+double result;
+int countdown;
+
+void init() {
+    phase = 0.0;
+    increment = 0.0;
+    wobble = 0.0;
+    result = 0.0;
+    countdown = 0;
+}
+
+void exec(in control freq, in control rate, in control depth, out sample result) {
+    if (countdown <= 0) {
+        double hz = clamp(50.0, 800.0, signal_to_frequency(freq));
+        increment = hz*dt*(1.0+clamp(0.0, 0.03, depth)*sin(wobble));
+        wobble += 32.0*dt*2.0*M_PI*clamp(0.0, 12.0, rate);
+        if (wobble >= 2.0*M_PI) wobble -= 2.0*M_PI;
+        countdown = 32;
+    }
+    --countdown;
+    // Equal areas give zero mean. Both pulses start and end at zero.
+    if (phase < 0.48) {
+        double x = phase*(1.0/0.48);
+        result = x*(1.0-x);
+    } else if (phase < 0.60) {
+        double y = (phase-0.48)*(1.0/0.12);
+        result = -4.0*y*(1.0-y);
+    } else {
+        result = 0.0;
+    }
+    phase += increment;
+    if (phase >= 1.0) phase -= 1.0;
+}

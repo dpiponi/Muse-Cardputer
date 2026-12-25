@@ -1,0 +1,5 @@
+title("Plucked second line")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.003, decay=0.12, sustain=0.18, release=0.08, gate=gate)
+voice = vca(cv=env, signal=osc)
+output(voice)

@@ -1,0 +1,9 @@
+title("Rotor strings")
+# One long free-running sweep. Tied notes leave the filter open.
+rate = knob("Rotation", default=0.072, minimum=0.04, maximum=0.115)
+motion = lfo_sin(rate=rate, sync=0)
+base = soft_saw(freq=pitch)
+octave = soft_saw(freq=transpose(pitch, 12.07))
+env = adsr(gate=gate, attack=0.006, decay=0.089, sustain=0.32, release=0.08)
+mix = svf_lowpass(signal=0.41 * base + 0.24 * octave, freq=pitch + 0.22 * env + 0.087 * motion, resonance=0.46)
+output(env * mix)

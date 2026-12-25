@@ -1,0 +1,26 @@
+// A smooth cyclic control curve through four values. Start is in turns.
+double phase;
+double result;
+int countdown;
+void init() {
+    phase = 0.0;
+    result = 0.0;
+    countdown = 0;
+}
+void exec(in control rate, in control start, in control a, in control b,
+          in control c, in control d, out control result) {
+    if (countdown <= 0) {
+        double position = phase + clamp(0.0, 1.0, start);
+        if (position >= 1.0) position -= 1.0;
+        position *= 4.0;
+        int index = (int)position;
+        double t = position-index;
+        double left = index == 0 ? a : index == 1 ? b : index == 2 ? c : d;
+        double right = index == 0 ? b : index == 1 ? c : index == 2 ? d : a;
+        result = left + (right-left)*t*t*(3.0-2.0*t);
+        phase += 32.0*dt*clamp(0.0, 10.0, rate);
+        if (phase >= 1.0) phase -= 1.0;
+        countdown = 32;
+    }
+    --countdown;
+}

@@ -1,0 +1,13 @@
+title("FM Aperture Brass")
+# Parallel modulators open at different speeds as air pressure rises.
+rise = knob("Swell", default=0.16, minimum=0.075, maximum=0.28)
+brilliance = knob("Brilliance", default=1.45, minimum=0.92, maximum=1.85)
+bite = knob("Bite", default=0.48, minimum=0.22, maximum=0.68)
+pressure = adsr(gate=gate, attack=rise, decay=0.29, sustain=0.73, release=0.059)
+lip = adsr(gate=gate, attack=0.027, decay=0.11, sustain=0.23, release=0.036)
+air = adsr(gate=gate, attack=0.058, decay=0.5, sustain=0.82, release=0.086)
+
+buzz = fm(freq=pitch, ratio=1, cents=0, fixed_hz=0, mod=0, feedback=0.37)
+edge = fm(freq=pitch, ratio=3, cents=2.2, fixed_hz=0, mod=0, feedback=0.16)
+horn = fm(freq=pitch, ratio=1, cents=0, fixed_hz=0, mod=buzz * brilliance * pressure + edge * bite * lip, feedback=0.09)
+output(horn * air * 0.61)

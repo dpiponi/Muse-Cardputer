@@ -1,0 +1,16 @@
+// Simple pulse oscillator; discontinuities are not band-limited.
+double phase;
+double result;
+double frequency;
+int frequency_countdown;
+void init() { phase = 0.0; frequency = 0.0; frequency_countdown = 0; }
+void exec(in control freq, in control width, out sample result) {
+    if (frequency_countdown <= 0) {
+        frequency = clamp(1.0, 12000.0, signal_to_frequency(freq));
+        frequency_countdown = 32;
+    }
+    --frequency_countdown;
+    phase += frequency * dt;
+    if (phase >= 1.0) phase -= 1.0;
+    result = phase < width ? 0.5 : -0.5;
+}

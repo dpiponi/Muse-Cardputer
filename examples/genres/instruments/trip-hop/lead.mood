@@ -1,0 +1,6 @@
+title("trip-hop lead")
+osc = audio_sin(freq=pitch, sync=0)
+env = adsr(attack=0.05, decay=0.18, sustain=0.35, release=0.3, gate=gate)
+filtered = svf_lowpass(freq=0.12, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

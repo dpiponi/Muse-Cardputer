@@ -1,0 +1,8 @@
+title("Deep water bass")
+wood = knob("Wood", default=0.35, minimum=0.2, maximum=0.52)
+tail = knob("Tail", default=0.56, minimum=0.38, maximum=0.85)
+round = audio_sin(freq=pitch, sync=0)
+octave = audio_sin(freq=transpose(pitch, 12), sync=0)
+pluck = karplus_strong(freq=transpose(pitch, 12), gate=gate, sustain=0.32, pickup=0.25)
+body = adsr(gate=gate, attack=0.024, decay=0.24, sustain=0.65, release=tail)
+output(0.65 * body * (round + 0.32 * octave) + wood * pluck)

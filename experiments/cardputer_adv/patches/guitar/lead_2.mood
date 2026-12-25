@@ -1,0 +1,7 @@
+title("Chrome string")
+pickup = knob("Pickup", default=0.18, minimum=0.12, maximum=0.24)
+sustain = knob("Ring", default=0.62, minimum=0.45, maximum=0.78)
+drive = knob("Drive", default=1.9, minimum=1.5, maximum=2.3)
+string = karplus_strong(freq=pitch, gate=gate, sustain=sustain, pickup=pickup)
+amp = guitar_amp(signal=string, drive=drive, tone=0.53)
+output(amp)

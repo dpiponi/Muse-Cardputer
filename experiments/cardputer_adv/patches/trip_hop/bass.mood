@@ -1,0 +1,8 @@
+title("trip_hop bass")
+osc = audio_sin(freq=pitch, sync=0)
+env = adsr(attack=0.005, decay=0.24, sustain=0.52, release=0.14, gate=gate)
+sweep = vca(cv=0.03, signal=env)
+cutoff = sum(signal1=0.1, signal2=sweep)
+filtered = svf_lowpass(freq=cutoff, resonance=0.08, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

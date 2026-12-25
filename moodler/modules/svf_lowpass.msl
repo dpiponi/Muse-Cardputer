@@ -1,0 +1,31 @@
+/* Two-pole resonant low-pass; control coefficients update every 32 samples.
+   A new prototype module, not an original Moodler template. */
+double result;
+double low;
+double band;
+double coefficient;
+double damping;
+int countdown;
+
+void init() {
+    result = 0.0;
+    low = 0.0;
+    band = 0.0;
+    coefficient = 0.0;
+    damping = 1.0;
+    countdown = 0;
+}
+
+void exec(in control freq, in control resonance, in sample signal, out sample result) {
+    if (countdown <= 0) {
+        double hz = clamp(50.0, 5000.0, signal_to_frequency(freq));
+        coefficient = 2.0*sin(M_PI*hz*dt);
+        damping = clamp(0.75, 1.9, 1.9-1.15*resonance);
+        countdown = 32;
+    }
+    --countdown;
+    double high = signal-low-damping*band;
+    band += coefficient*high;
+    low += coefficient*band;
+    result = low;
+}

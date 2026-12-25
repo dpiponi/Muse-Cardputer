@@ -1,0 +1,11 @@
+title("Liquid string")
+pluck = knob("Pickup", default=0.21, minimum=0.12, maximum=0.32)
+grit = knob("Drive", default=3.3, minimum=2.3, maximum=4.7)
+speed = knob("Sweep", default=0.34, minimum=0.16, maximum=0.56)
+string = karplus_strong(freq=pitch, gate=gate, sustain=1.2, pickup=pluck)
+amp = guitar_amp(signal=string, drive=grit, tone=0.61)
+# A moving resonant peak follows the pick, then floats back down.
+pick = adsr(gate=gate, attack=0.008, decay=0.08, sustain=0.1, release=0.06)
+tide = lfo_sin(rate=speed, sync=0)
+wah = svf_lowpass(signal=amp, freq=0.15 + 0.08 * tide + 0.09 * pick, resonance=0.54)
+output(0.35 * amp + 0.65 * wah)

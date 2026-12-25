@@ -1,0 +1,5 @@
+title("Overloaded desk")
+gain = knob("Push", default=2.8, minimum=2.2, maximum=3.5)
+# Clip drum peaks and keep some of the unprocessed attack.
+hot = guitar_amp(signal=input, drive=gain, tone=0.65)
+output(0.52 * hot + 0.55 * input)

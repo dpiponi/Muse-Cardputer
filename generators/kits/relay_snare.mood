@@ -1,0 +1,8 @@
+title("Relay snare")
+ring = knob("Shell", default=-6, minimum=-8, maximum=-4)
+tail = knob("Wires", default=0.06, minimum=0.04, maximum=0.085)
+skin = audio_sin(freq=transpose(pitch, ring), sync=0)
+snap = adsr(gate=gate, attack=0, decay=0.01, sustain=1, release=0.032)
+wires = white_noise(level=0.26)
+buzz = adsr(gate=gate, attack=0, decay=0.01, sustain=1, release=tail)
+output(skin * snap * 0.18 + wires * buzz)

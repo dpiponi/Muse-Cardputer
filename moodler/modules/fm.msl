@@ -1,0 +1,35 @@
+#pragma include "fm_sine.h"
+#pragma link "fm_sine.o"
+
+// Phase modulation in radians. Feed this operator into another to stack them.
+// The phase runs continuously, even when the external envelope is silent.
+uint32_t phase;
+uint32_t step;
+double last_pitch;
+double last_ratio;
+double last_fixed;
+double previous;
+double result;
+int ready;
+
+void init() {
+    phase = step = ready = 0;
+    last_pitch = last_ratio = last_fixed = previous = result = 0.0;
+}
+
+void exec(in control freq, in control ratio, in control cents, in control fixed_hz,
+          in sample mod, in control feedback, out sample result) {
+    double tuning = freq + cents * (1.0 / 12000.0);
+    if (!ready || tuning != last_pitch || ratio != last_ratio || fixed_hz != last_fixed) {
+        double hz = fixed_hz > 0.0 ? fixed_hz : signal_to_frequency(tuning)*ratio;
+        step = (uint32_t)(clamp(0.0, 22000.0, hz)*(4294967296.0*dt));
+        last_pitch = tuning;
+        last_ratio = ratio;
+        last_fixed = fixed_hz;
+        ready = 1;
+    }
+    double angle = mod + feedback * 0.5 * (result + previous);
+    previous = result;
+    result = fm_lookup(phase, clamp(-128.0, 128.0, angle));
+    phase += step;
+}

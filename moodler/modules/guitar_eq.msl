@@ -1,0 +1,27 @@
+/* Post-amp mid control and pick-triggered wah. Two lowpasses isolate
+   the moving mid band. A short gate damps the strings between strokes. */
+double bottom;
+double top;
+double sweep;
+double volume;
+int held;
+double result;
+
+void init() {
+    bottom = 0.0;
+    top = 0.0;
+    sweep = 0.0;
+    volume = 0.0;
+    held = 0;
+    result = 0.0;
+}
+
+void exec(in sample signal, in control gate, in control mids, in control wah, out sample result) {
+    if (gate > 0.0 && !held) sweep = wah;
+    held = gate > 0.0;
+    sweep *= 0.99956;
+    bottom += (0.043 + 0.14 * sweep) * (signal - bottom);
+    top += (0.21 + 0.22 * sweep) * (signal - top);
+    volume += held ? 0.027 * (1.0 - volume) : -0.006 * volume;
+    result = volume * (signal + mids * (top - bottom));
+}

@@ -1,0 +1,8 @@
+title("Afterglow")
+# Each of the three voices drifts a few cents away from concert pitch.
+drift = knob("Drift", default=0.01, minimum=-0.065, maximum=0.065)
+shade = knob("Shade", default=0.069, minimum=0.045, maximum=0.095)
+string = soft_saw(freq=transpose(pitch, drift))
+warm = one_pole(signal=string, amount=shade)
+bloom = adsr(gate=gate, attack=0.43, decay=0.7, sustain=0.81, release=0.72)
+output(warm * bloom)

@@ -1,0 +1,5 @@
+title("Pulse bass")
+osc = pulse(freq=pitch, width=0.5)
+env = adsr(attack=0.001, decay=0.08, sustain=0.3, release=0.04, gate=gate)
+voice = vca(cv=env, signal=osc)
+output(voice)

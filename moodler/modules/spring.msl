@@ -1,0 +1,30 @@
+// Short feedback line with a dispersive all-pass cascade in the return.
+// Spread the attack into a metallic chirp. Store the tank in 16-bit samples.
+short tank[1451];
+int cursor;
+double stages[12];
+double dark;
+double result;
+
+void init() {
+    for (int j=0; j<1451; ++j) tank[j]=0;
+    for (int j=0; j<12; ++j) stages[j]=0;
+    cursor=0;
+    dark=0;
+    result=0;
+}
+
+void exec(in sample signal, in control tension, in control decay, out sample result) {
+    double wave=tank[cursor] / 32768.0;
+    double a=clamp(0.1, 0.94, tension);
+    for (int j=0; j<12; ++j) {
+        double next=stages[j]-a*wave;
+        stages[j]=wave+a*next;
+        wave=next;
+    }
+    dark+=0.58*(wave-dark);
+    double drive=signal+clamp(0.0, 0.94, decay)*dark;
+    tank[cursor]=(short)(32767.0*clamp(-1.0, 1.0, drive));
+    if (++cursor==1451) cursor=0;
+    result=wave;
+}

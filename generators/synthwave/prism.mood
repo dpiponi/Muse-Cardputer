@@ -1,0 +1,8 @@
+title("Prism pluck")
+depth = knob("Sweep", default=0.16, minimum=0.11, maximum=0.21)
+cycle = lfo_sin(rate=0.17, sync=0)
+a = pulse(freq=pitch, width=0.32 + 0.12 * cycle)
+b = soft_saw(freq=transpose(pitch, 12.12))
+pluck = adsr(gate=gate, attack=0.003, decay=0.087, sustain=0.08, release=0.072)
+glass = svf_lowpass(signal=0.45 * a + 0.18 * b, freq=pitch + 0.07 + depth * pluck, resonance=0.4)
+output(glass * pluck)

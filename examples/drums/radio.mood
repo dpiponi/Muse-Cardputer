@@ -1,0 +1,6 @@
+title("Pocket radio")
+tone = knob("Tone", default=0.31, minimum=0.24, maximum=0.39)
+# Remove low frequencies, then soften the top of what remains.
+low = one_pole(signal=input, amount=0.065)
+band = one_pole(signal=input - low, amount=tone)
+output(band * 1.6)

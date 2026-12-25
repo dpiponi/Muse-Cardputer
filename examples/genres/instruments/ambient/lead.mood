@@ -1,0 +1,6 @@
+title("ambient lead")
+osc = audio_sin(freq=pitch, sync=0)
+env = adsr(attack=1.1, decay=1.2, sustain=0.8, release=1.8, gate=gate)
+filtered = svf_lowpass(freq=0.08, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

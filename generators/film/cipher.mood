@@ -1,0 +1,13 @@
+title("Cipher cimbalom")
+spread = knob("Course detune", default=0.07, minimum=0.035, maximum=0.105)
+ring = knob("String ring", default=0.63, minimum=0.4, maximum=0.89)
+metal = knob("Upper partial", default=0.22, minimum=0.12, maximum=0.32)
+
+# The felt hammer excites two strings and a short, slightly sharp overtone.
+left = karplus_strong(freq=pitch, gate=gate, sustain=ring, pickup=0.19)
+right = karplus_strong(freq=transpose(pitch, spread), gate=gate, sustain=ring, pickup=0.36)
+edge = audio_sin(freq=transpose(pitch, 19.23), sync=0)
+felt = white_noise(level=0.12)
+tap = adsr(gate=gate, attack=0, decay=0.005, sustain=0, release=0.01)
+shine = adsr(gate=gate, attack=0.001, decay=0.12, sustain=0, release=0.06)
+output(0.44 * (left + right) + metal * edge * shine + tap * felt)

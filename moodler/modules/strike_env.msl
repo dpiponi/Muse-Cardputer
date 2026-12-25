@@ -1,0 +1,28 @@
+// One-shot envelope. Sample attack and decay on the rising edge.
+// The decay time is measured to -60 dB and continues after key-up.
+double previous;
+double result;
+double slope;
+double factor;
+int left;
+
+void init() {
+    previous = result = slope = factor = 0.0;
+    left = 0;
+}
+
+void exec(in control trigger, in control attack, in control decay, out sample result) {
+    if (trigger > 0.0 && previous <= 0.0) {
+        left = (int)(clamp(dt, 1.0, attack)*48000.0 + 0.5);
+        slope = (1.0-result)/left;
+        factor = exp(-6.907755279*dt/clamp(0.001, 20.0, decay));
+    }
+    previous = trigger;
+    if (left > 0) {
+        result += slope;
+        if (--left == 0) result = 1.0;
+    } else {
+        result *= factor;
+        if (result < 0.00001) result = 0.0;
+    }
+}

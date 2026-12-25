@@ -1,0 +1,26 @@
+/* Guitar amp. Remove rumble, round the clipping knee, then roll off
+   the top like a guitar cabinet. Drive is a linear voltage gain. */
+double low;
+double pre;
+double cone;
+double air;
+double result;
+
+void init() {
+    low = 0.0;
+    pre = 0.0;
+    cone = 0.0;
+    air = 0.0;
+    result = 0.0;
+}
+
+void exec(in sample signal, in control drive, in control tone, out sample result) {
+    low += 0.009 * (signal - low);
+    pre += 0.60 * (signal - low - pre);
+    double x = clamp(-1.0, 1.0, pre * drive);
+    double clipped = x * (1.0 - x * x * (1.0 / 3.0));
+    double cutoff = clamp(0.12, 0.75, tone);
+    cone += cutoff * (clipped - cone);
+    air += cutoff * (cone - air);
+    result = 0.58 * air;
+}

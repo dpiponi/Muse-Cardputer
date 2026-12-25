@@ -1,0 +1,6 @@
+title("chiptune lead")
+osc = pulse(freq=pitch, width=0.25)
+env = adsr(attack=0.001, decay=0.06, sustain=0.35, release=0.03, gate=gate)
+filtered = svf_lowpass(freq=0.3, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

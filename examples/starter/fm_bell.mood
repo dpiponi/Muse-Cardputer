@@ -1,0 +1,15 @@
+title("FM Bell Glass")
+# One striker excites three resonances. The two near-unison modes beat.
+hardness = knob("Hardness", default=1.85, minimum=0.95, maximum=2.55)
+split = knob("Split cents", default=5.6, minimum=2.5, maximum=10)
+tail = knob("Ring seconds", default=4.8, minimum=2.8, maximum=6.2)
+note = phrase_pitch(freq=pitch, gate=gate, glide_ms=0, gap_ms=0)
+impact = strike_env(trigger=gate, attack=0.001, decay=0.78)
+hammer = fm(freq=note, ratio=3.517, cents=0, fixed_hz=0, mod=0, feedback=0.18)
+
+body = fm(freq=note, ratio=1, cents=0, fixed_hz=0, mod=hammer * impact * hardness, feedback=0)
+twin = fm(freq=note, ratio=1, cents=split, fixed_hz=0, mod=hammer * impact * 0.73, feedback=0)
+rim = fm(freq=note, ratio=2.713, cents=0, fixed_hz=0, mod=hammer * impact * 1.26, feedback=0)
+ring = strike_env(trigger=gate, attack=0.002, decay=tail)
+sheen = strike_env(trigger=gate, attack=0.001, decay=1.65)
+output((body * 0.36 + twin * 0.19) * ring + rim * sheen * 0.21)

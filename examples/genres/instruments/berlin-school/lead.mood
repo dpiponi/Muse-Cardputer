@@ -1,0 +1,6 @@
+title("berlin-school lead")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.003, decay=0.14, sustain=0.12, release=0.08, gate=gate)
+filtered = svf_lowpass(freq=0.24, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

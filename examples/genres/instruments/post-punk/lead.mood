@@ -1,0 +1,6 @@
+title("post-punk lead")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.005, decay=0.12, sustain=0.3, release=0.09, gate=gate)
+filtered = svf_lowpass(freq=0.16, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

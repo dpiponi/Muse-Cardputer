@@ -1,0 +1,8 @@
+title("Clock divider")
+length = knob("Decay", default=0.13, minimum=0.087, maximum=0.18)
+accent = accent_cycle(trigger=gate, length=7, offset=2)
+wave = soft_saw(freq=pitch)
+octave = pulse(freq=transpose(pitch, 12), width=0.42)
+env = adsr(gate=gate, attack=0.005, decay=length, sustain=0.28, release=0.09)
+tone = one_pole(signal=wave + octave * accent * 0.38, amount=0.035 + 0.1 * env + 0.11 * accent)
+output(env * tone * (0.49 + 0.26 * accent))

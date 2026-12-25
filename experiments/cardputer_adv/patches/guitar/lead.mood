@@ -1,0 +1,7 @@
+title("Night guitar")
+pickup = knob("Pickup", default=0.22, minimum=0.15, maximum=0.29)
+sustain = knob("Ring", default=0.49, minimum=0.34, maximum=0.64)
+drive = knob("Drive", default=3.2, minimum=2.5, maximum=4.2)
+string = karplus_strong(freq=pitch, gate=gate, sustain=sustain, pickup=pickup)
+amp = guitar_amp(signal=string, drive=drive, tone=0.39)
+output(amp)

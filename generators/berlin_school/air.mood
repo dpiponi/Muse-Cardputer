@@ -1,0 +1,10 @@
+title("Ion wind")
+# Two reeds beat against each other. Brightness moves over several bars.
+drift = knob("Beat", default=0.095, minimum=0.055, maximum=0.145)
+rate = knob("Breathing", default=0.061, minimum=0.033, maximum=0.087)
+tide = lfo_sin(rate=rate, sync=0)
+a = soft_saw(freq=transpose(pitch, 0.055 * tide))
+b = pulse(freq=transpose(pitch, drift), width=0.35 + 0.1 * tide)
+bloom = adsr(gate=gate, attack=0.19, decay=0.58, sustain=0.67, release=0.46)
+voice = svf_lowpass(signal=a * 0.33 + b * 0.27, freq=pitch + 0.13 * bloom + 0.054 * tide, resonance=0.37)
+output(voice * bloom)

@@ -1,0 +1,17 @@
+title("FM Electric Piano")
+# Two parallel pairs. Let the bright tine fade before the warmer body.
+bite = knob("Tine", default=1.7, minimum=0.8, maximum=2.4)
+warmth = knob("Body", default=1.15, minimum=0.65, maximum=1.6)
+tuning = knob("Tine ratio", default=7.0, minimum=6.96, maximum=7.04)
+spread = knob("Detune", default=3.5, minimum=1.5, maximum=6.0)
+
+body_index = adsr(gate=gate, attack=0.002, decay=0.38, sustain=0.16, release=0.08)
+body_mod = fm(freq=pitch, ratio=2, cents=0, fixed_hz=0, mod=0, feedback=0.12)
+body = fm(freq=pitch, ratio=1, cents=0, fixed_hz=0, mod=body_mod * warmth * body_index, feedback=0)
+body_amp = adsr(gate=gate, attack=0.004, decay=1.35, sustain=0.08, release=0.13)
+
+tine_index = adsr(gate=gate, attack=0.001, decay=0.085, sustain=0.01, release=0.025)
+tine_mod = fm(freq=pitch, ratio=tuning, cents=0, fixed_hz=0, mod=0, feedback=0)
+tine = fm(freq=pitch, ratio=1, cents=spread, fixed_hz=0, mod=tine_mod * bite * tine_index, feedback=0)
+tine_amp = adsr(gate=gate, attack=0.002, decay=0.48, sustain=0.01, release=0.09)
+output(body * body_amp * 0.46 + tine * tine_amp * 0.22)

@@ -1,0 +1,11 @@
+// A simple low-pass filter. Larger amounts follow the input faster.
+double result;
+
+void init() {
+    result = 0;
+}
+
+void exec(in sample signal, in control amount, out sample result) {
+    double speed = clamp(0.0, 1.0, amount);
+    result += speed * (signal - result);
+}

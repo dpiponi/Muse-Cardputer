@@ -1,0 +1,8 @@
+title("Goth bass")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.004, decay=0.16, sustain=0.40, release=0.08, gate=gate)
+sweep = vca(cv=0.13, signal=env)
+cutoff = sum(signal1=0.00, signal2=sweep)
+filtered = svf_lowpass(freq=cutoff, resonance=0.30, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

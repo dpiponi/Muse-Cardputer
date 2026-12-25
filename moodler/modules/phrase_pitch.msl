@@ -1,0 +1,21 @@
+// Hold the last sounding pitch through release. Only connect nearby attacks.
+double result;
+int silence;
+void init() {
+    result = 0.0;
+    silence = 96000;
+}
+void exec(in control freq, in control gate, in control glide_ms, in control gap_ms,
+          out control result) {
+    if (gate > 0.0) {
+        if (silence > clamp(0.0, 1000.0, gap_ms)*48.0 || glide_ms <= 0.0) {
+            result = freq;
+        } else {
+            // One-pole time constant in milliseconds, at 48 kHz.
+            result += (freq-result)*(1.0/clamp(1.0, 48000.0, glide_ms*48.0));
+        }
+        silence = 0;
+    } else if (silence < 96000) {
+        ++silence;
+    }
+}

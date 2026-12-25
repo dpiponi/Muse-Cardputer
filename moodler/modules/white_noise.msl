@@ -1,0 +1,12 @@
+unsigned state;
+double result;
+
+void init() {
+    state = 2463534242u;
+    result = 0;
+}
+
+void exec(in control level, out sample result) {
+    state = state * 1664525u + 1013904223u;
+    result = level * ((state >> 8) * (2.0 / 16777216.0) - 1.0);
+}

@@ -1,0 +1,13 @@
+title("Late brass")
+# A slow filter bloom and a slight scoop on the front of each note.
+width = knob("Detune", default=0.13, minimum=0.08, maximum=0.18)
+shine = knob("Brilliance", default=0.18, minimum=0.135, maximum=0.22)
+rise = knob("Swell", default=0.09, minimum=0.065, maximum=0.125)
+bend = adsr(gate=gate, attack=0, decay=0.05, sustain=0, release=0.035)
+vibrato = lfo_sin(rate=4.9, sync=0)
+a = soft_saw(freq=transpose(pitch, 0.055 * vibrato - 0.38 * bend))
+b = soft_saw(freq=transpose(pitch, width - 0.33 * bend))
+swell = adsr(gate=gate, attack=rise, decay=0.24, sustain=0.48, release=0.24)
+volume = adsr(gate=gate, attack=0.042, decay=0.3, sustain=0.75, release=0.35)
+horn = svf_lowpass(signal=0.31 * (a + b), freq=pitch + 0.055 + shine * swell, resonance=0.29)
+output(volume * horn)

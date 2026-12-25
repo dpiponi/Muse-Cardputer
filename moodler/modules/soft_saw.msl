@@ -1,0 +1,34 @@
+/* Band-limited saw using a polynomial band-limited step correction.
+   This is a new module for the prototype, not an original Moodler template. */
+double phase;
+double frequency;
+double result;
+int frequency_countdown;
+
+void init() {
+    phase = 0.0;
+    frequency = 0.0;
+    frequency_countdown = 0;
+    result = 0.0;
+}
+
+void exec(in control freq, out sample result) {
+    if (frequency_countdown <= 0) {
+        frequency = clamp(1.0, 12000.0, signal_to_frequency(freq));
+        frequency_countdown = 32;
+    }
+    --frequency_countdown;
+    double inc = frequency*dt;
+    double t = phase;
+    double correction = 0.0;
+    if (t < inc) {
+        double x = t/inc;
+        correction = x+x-x*x-1.0;
+    } else if (t > 1.0-inc) {
+        double x = (t-1.0)/inc;
+        correction = x*x+x+x+1.0;
+    }
+    result = 2.0*t-1.0-correction;
+    phase += inc;
+    if (phase >= 1.0) phase -= 1.0;
+}

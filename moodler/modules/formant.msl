@@ -1,0 +1,19 @@
+// Constant-peak bandpass. Frequencies are in Hz, independent of note pitch.
+// Small-angle approximation for a 48 kHz state-variable filter.
+double low;
+double band;
+double result;
+
+void init() {
+    low = 0.0;
+    band = 0.0;
+    result = 0.0;
+}
+
+void exec(in sample signal, in control center, in control width, out sample result) {
+    double f = (2.0*M_PI*dt)*clamp(100.0, 5000.0, center);
+    double loss = (2.0*M_PI*dt)*clamp(30.0, 1000.0, width);
+    band += loss*(signal-band)-f*low;
+    low += f*band;
+    result = band;
+}

@@ -1,0 +1,30 @@
+"""Floating notes: a ambient arrangement."""
+from muse.performance import Effects, Performance
+from muse.arrangement import generator
+from muse.constraints import at, avoid, maximum_leap, prefer, resolve_to
+
+score = generator(
+    name="Floating notes",
+    approach="melody",
+    # Eight eighth-note steps, left to right: x = play, . = rest.
+    lead="x...x...",
+    bass="x.......",
+    chord_every=2,  # bars per chord
+    melody=(
+        maximum_leap(5),
+        prefer("stepwise motion"),
+        avoid("repeated notes"),
+        at(8, resolve_to("root")),
+    ),
+    shape=0,        # motif offset or arpeggio pattern (0–3)
+    bass_part="root",
+    center=9,       # position in the chosen scale
+)
+
+
+performance = Performance(
+    tempo=(60, 72),
+    modes=('lydian', 'dorian', 'minor'),
+    voices='ambient',
+    effects=Effects(chorus=0.8, echo=0.65, reverb=0.7),
+)

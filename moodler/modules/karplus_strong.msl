@@ -1,0 +1,68 @@
+/* Karplus-Strong at 48 kHz. Pitch is sampled at the pick attack.
+   One 16-bit delay line per string covers pitches down to 60 Hz. */
+short ring[800];
+int length;
+int cursor;
+int tap;
+unsigned noise;
+int down;
+double old;
+double memory;
+double coefficient;
+double loss;
+double mute;
+double result;
+
+void init() {
+    length = 0;
+    down = 0;
+    noise = 17191u;
+    result = 0.0;
+}
+
+void exec(in control freq, in control gate, in control sustain,
+          in control pickup, out sample result) {
+    if (gate > 0.0 && !down) {
+        double period = 48000.0 / clamp(60.0, 4000.0, signal_to_frequency(freq));
+        // The two-sample averaging filter contributes half a sample.
+        // A first-order allpass supplies the rest of the fractional delay.
+        length = (int)(period - 0.75);
+        double fraction = period - length - 0.5;
+        coefficient = (1.0 - fraction) / (1.0 + fraction);
+        loss = exp(-period / (48000.0 * clamp(0.03, 3.0, sustain)));
+        mute = exp(-period / 1400.0);
+        tap = (int)(length * clamp(0.08, 0.45, pickup));
+        if (tap < 1) tap = 1;
+        cursor = 0;
+        // Pluck displacement plus filtered pick noise. Shape the attack
+        // so low notes have a reliable fundamental even with a long delay.
+        double point = length * 0.18;
+        double up = 2.0 / point;
+        double fall = 2.0 / (length - point);
+        double pick = 0.0;
+        for (int k = 0; k < length; ++k) {
+            noise = noise * 1664525u + 1013904223u;
+            double random_value = (int)(noise >> 16) - 32768;
+            pick += 0.48 * (random_value - pick);
+            double shape = k < point ? k * up - 1.0 : (length-k) * fall - 1.0;
+            ring[k] = (short)(shape * 15000.0 + pick * 0.40);
+        }
+        old = ring[length-1];
+        memory = (1.0 - coefficient) * old;
+    }
+    down = gate > 0.0;
+    if (length) {
+        double wave = ring[cursor];
+        double avg = 0.5 * (wave + old);
+        old = wave;
+        double filtered = coefficient * avg + memory;
+        memory = avg - coefficient * filtered;
+        double next = filtered * (down ? loss : mute);
+        ring[cursor] = (short)clamp(-32767.0, 32767.0, next);
+        // A movable pickup cancels DC and some upper harmonics.
+        int other = cursor + tap;
+        if (other >= length) other -= length;
+        result = (wave - ring[other]) * (1.0 / 32768.0);
+        if (++cursor == length) cursor = 0;
+    }
+}

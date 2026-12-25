@@ -1,0 +1,27 @@
+"""Cold melody: a darkwave arrangement."""
+from muse.performance import Effects, Performance
+from muse.arrangement import generator
+from muse.constraints import at, resolve_to
+
+score = generator(
+    name="Cold melody",
+    approach="melody",
+    # Eight eighth-note steps, left to right: x = play, . = rest.
+    lead="xxx.xxxx",
+    bass="x.x.x.x.",
+    chord_every=1,  # bars per chord
+    melody=(
+        at(8, resolve_to("root")),
+    ),
+    shape=0,        # motif offset or arpeggio pattern (0–3)
+    bass_part="driving",
+    center=8,       # position in the chosen scale
+)
+
+
+performance = Performance(
+    tempo=(104, 126),
+    modes=('minor', 'harmonic_minor', 'phrygian'),
+    voices='darkwave',
+    effects=Effects(phaser=0.8, tremolo=0.65, saturation=0.6),
+)

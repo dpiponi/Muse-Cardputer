@@ -1,0 +1,8 @@
+title("Clay drum")
+drop = knob("Drop", default=6, minimum=4, maximum=9)
+fall = adsr(gate=gate, attack=0, decay=0.04, sustain=0, release=0.027)
+skin = audio_sin(freq=transpose(pitch, -16 + drop * fall), sync=0)
+rim = audio_sin(freq=transpose(pitch, -5.8), sync=0)
+hand = white_noise(level=0.14)
+ring = adsr(gate=gate, attack=0, decay=0.04, sustain=0.8, release=0.079)
+output(ring * (0.34 * skin + 0.13 * rim) + hand * fall)

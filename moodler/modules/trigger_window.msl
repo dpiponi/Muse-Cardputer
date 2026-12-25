@@ -1,0 +1,18 @@
+// Hold an envelope open for a fixed duration after a rising edge.
+// Both controls are in seconds. Fade the last part to avoid clicks.
+double left;
+double previous;
+double result;
+
+void init() {
+    left = 0;
+    previous = 0;
+    result = 0;
+}
+
+void exec(in control trigger, in control length, in control fade, out sample result) {
+    if (trigger > 0 && previous <= 0) left = length;
+    previous = trigger;
+    result = left <= 0 ? 0 : (fade > left ? left / fade : 1);
+    if (left > 0) left -= dt;
+}

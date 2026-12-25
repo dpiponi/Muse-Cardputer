@@ -1,0 +1,6 @@
+title("space-rock lead")
+osc = audio_sin(freq=pitch, sync=0)
+env = adsr(attack=0.4, decay=0.8, sustain=0.8, release=1.1, gate=gate)
+filtered = svf_lowpass(freq=0.16, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

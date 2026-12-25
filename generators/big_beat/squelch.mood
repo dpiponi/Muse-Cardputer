@@ -1,0 +1,8 @@
+title("Acid rubber")
+bite = knob("Bite", default=0.24, minimum=0.17, maximum=0.31)
+snap = knob("Snap", default=0.12, minimum=0.07, maximum=0.17)
+buzz = soft_saw(freq=pitch)
+square = pulse(freq=transpose(pitch, 0.09), width=0.31)
+shape = adsr(gate=gate, attack=0.003, decay=snap, sustain=0.11, release=0.06)
+squawk = svf_lowpass(signal=0.36 * buzz + 0.21 * square, freq=pitch + bite * shape, resonance=0.63)
+output(squawk * shape)

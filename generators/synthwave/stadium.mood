@@ -1,0 +1,11 @@
+title("Stadium snare")
+# A burst of filtered noise shuts down quickly after a short plateau.
+length = knob("Room", default=0.16, minimum=0.115, maximum=0.19)
+shell = audio_sin(freq=transpose(pitch, -6.2), sync=0)
+crack = adsr(gate=gate, attack=0, decay=0.05, sustain=1, release=0.032)
+noise = white_noise(level=0.52)
+low = one_pole(signal=noise, amount=0.14)
+room = one_pole(signal=noise - low, amount=0.54)
+tail = adsr(gate=gate, attack=0, decay=0.1, sustain=1, release=length)
+shut = trigger_window(trigger=gate, length=length, fade=0.014)
+output(0.26 * shell * crack + room * tail * shut)

@@ -1,0 +1,54 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 276' width='720' height='828'><rect x='0' y='0' width='240' height='135' rx='0' fill='#080c20'/>
+<rect x='6' y='14' width='3' height='5' rx='0' fill='#31f6b4'/>
+<rect x='10' y='9' width='3' height='10' rx='0' fill='#31f6b4'/>
+<rect x='14' y='4' width='3' height='15' rx='0' fill='#31f6b4'/>
+<rect x='18' y='10' width='3' height='9' rx='0' fill='#31f6b4'/>
+<rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
+<rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
+<text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.0.0-rc1</text>
+<rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
+<text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  HELP</text>
+<rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>
+<text x='6' y='36' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>01/24  Synthwave</text>
+<text x='190' y='36' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>108 BPM</text>
+<text x='6' y='56' font-family='monospace' font-size='20' textLength='132' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Retro motif</text>
+<text x='6' y='70' font-family='monospace' font-size='10' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#acbade'>D Dorian</text>
+<text x='197' y='70' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>Seed 2</text>
+<rect x='4' y='76' width='232' height='30' rx='4' fill='#101c41'/>
+<text x='9' y='88' font-family='monospace' font-size='10' textLength='24' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>LEAD</text>
+<text x='9' y='101' font-family='monospace' font-size='10' textLength='24' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>BASS</text>
+<text x='43' y='88' font-family='monospace' font-size='10' textLength='102' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>FM Electric Piano</text>
+<text x='43' y='101' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Pulse bass</text>
+<text x='6' y='117' font-family='monospace' font-size='10' textLength='72' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>FX  Ch+Ec+Rv</text>
+<text x='6' y='130' font-family='monospace' font-size='10' textLength='120' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>VOL  50%   BASS 100%</text>
+<text x='153' y='130' font-family='monospace' font-size='10' textLength='72' lengthAdjust='spacingAndGlyphs' fill='#ff5d52'>P / N  GENRE</text>
+<g transform='translate(0 141)'><rect x='0' y='0' width='240' height='135' rx='0' fill='#080c20'/>
+<rect x='6' y='14' width='3' height='5' rx='0' fill='#31f6b4'/>
+<rect x='10' y='9' width='3' height='10' rx='0' fill='#31f6b4'/>
+<rect x='14' y='4' width='3' height='15' rx='0' fill='#31f6b4'/>
+<rect x='18' y='10' width='3' height='9' rx='0' fill='#31f6b4'/>
+<rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
+<rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
+<text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.0.0-rc1</text>
+<rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
+<text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  BACK</text>
+<rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>
+<text x='7' y='36' font-family='monospace' font-size='10' textLength='30' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>P / N</text>
+<text x='56' y='36' font-family='monospace' font-size='10' textLength='126' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Previous / next genre</text>
+<text x='7' y='49' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>G</text>
+<text x='56' y='49' font-family='monospace' font-size='10' textLength='150' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Next generator, same seed</text>
+<text x='7' y='62' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>R</text>
+<text x='56' y='62' font-family='monospace' font-size='10' textLength='114' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Remix current genre</text>
+<text x='7' y='75' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>S</text>
+<text x='56' y='75' font-family='monospace' font-size='10' textLength='144' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>New seed, same generator</text>
+<text x='7' y='88' font-family='monospace' font-size='10' textLength='30' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>1 / 2</text>
+<text x='56' y='88' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Volume down / up</text>
+<text x='7' y='101' font-family='monospace' font-size='10' textLength='30' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>3 / 4</text>
+<text x='56' y='101' font-family='monospace' font-size='10' textLength='84' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Bass down / up</text>
+<text x='7' y='114' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>E</text>
+<text x='56' y='114' font-family='monospace' font-size='10' textLength='138' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Toggle effects or noise</text>
+<text x='7' y='127' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>T</text>
+<text x='56' y='127' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Show render load</text>
+</g></svg>

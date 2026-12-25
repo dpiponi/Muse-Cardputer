@@ -1,0 +1,13 @@
+title("FM Rosewood")
+# Two operators. The mallet and bright upper modes die away before the bar.
+hardness = knob("Mallet", default=0.86, minimum=0.44, maximum=1.35)
+ring = knob("Bar seconds", default=1.12, minimum=0.78, maximum=1.55)
+stretch = knob("Stretch", default=3.01, minimum=2.97, maximum=3.09)
+note = phrase_pitch(freq=pitch, gate=gate, glide_ms=0, gap_ms=0)
+tap = strike_env(trigger=gate, attack=0.0007, decay=0.032)
+edge = strike_env(trigger=gate, attack=0.001, decay=0.153)
+body = strike_env(trigger=gate, attack=0.0026, decay=ring)
+wood = fm(freq=note, ratio=stretch, cents=0, fixed_hz=0, mod=0, feedback=0.11)
+bar = fm(freq=note, ratio=1, cents=0, fixed_hz=0, mod=wood * hardness * edge, feedback=0)
+noise = white_noise(level=0.13)
+output(bar * body * 0.63 + noise * tap)

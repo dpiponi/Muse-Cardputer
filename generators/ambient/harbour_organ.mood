@@ -1,0 +1,8 @@
+title("Harbour organ")
+length = knob("Stab", default=0.09, minimum=0.055, maximum=0.145)
+drawbar = knob("Fifth", default=0.45, minimum=0.28, maximum=0.6)
+root = audio_sin(freq=pitch, sync=0)
+fifth = audio_sin(freq=transpose(pitch, 7.01), sync=0)
+octave = audio_sin(freq=transpose(pitch, 11.97), sync=0)
+key = adsr(gate=gate, attack=0.009, decay=length, sustain=0.025, release=0.055)
+output(0.46 * key * (root + drawbar * fifth + 0.29 * octave))

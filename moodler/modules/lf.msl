@@ -1,0 +1,41 @@
+#pragma include "lf.h"
+#pragma link "lf_tables.o"
+
+// One period of differentiated glottal flow. Keep the jitter fixed
+// throughout a cycle and update slow controls every 32 frames.
+double phase;
+double increment;
+double wobble;
+double detune;
+double shape;
+double result;
+int high;
+int countdown;
+unsigned rng;
+
+void init() {
+    phase = increment = wobble = detune = shape = result = 0.0;
+    high = countdown = 0;
+    rng = 345987u;
+}
+
+void exec(in control freq, in control effort, in control rate, in control depth,
+          in control jitter, out sample result) {
+    if (countdown <= 0) {
+        double hz = clamp(50.0, 800.0, signal_to_frequency(freq));
+        high = hz > 320.0;
+        increment = hz*dt*(1.0+clamp(0.0, 0.03, depth)*sin(wobble));
+        wobble += 32.0*dt*2.0*M_PI*clamp(0.0, 12.0, rate);
+        if (wobble >= 2.0*M_PI) wobble -= 2.0*M_PI;
+        shape = clamp(0.0, 1.0, effort);
+        countdown = 32;
+    }
+    --countdown;
+    result = lf_sample(phase, shape, high);
+    phase += increment*(1.0+detune);
+    if (phase >= 1.0) {
+        phase -= 1.0;
+        rng = 1664525u*rng + 1013904223u;
+        detune = clamp(0.0, 0.02, jitter)*((rng >> 8)*(2.0/16777216.0)-1.0);
+    }
+}

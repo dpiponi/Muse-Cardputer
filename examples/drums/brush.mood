@@ -1,0 +1,7 @@
+title("Wire brush")
+tail = knob("Tail", default=0.052, minimum=0.032, maximum=0.081)
+dust = white_noise(level=0.48)
+low = one_pole(signal=dust, amount=0.18)
+shell = audio_sin(freq=transpose(pitch, -5), sync=0)
+shape = adsr(gate=gate, attack=0.002, decay=0.01, sustain=0.95, release=tail)
+output((dust - low + 0.32 * shell) * shape)

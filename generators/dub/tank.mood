@@ -1,0 +1,6 @@
+title("Spring tank")
+tension = knob("Tension", default=0.81, minimum=0.74, maximum=0.89)
+tail = knob("Decay", default=0.76, minimum=0.64, maximum=0.84)
+low = one_pole(signal=input, amount=0.056)
+wet = spring(signal=input - low, tension=tension, decay=tail)
+output(input + wet * 0.59)

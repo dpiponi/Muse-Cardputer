@@ -1,0 +1,6 @@
+title("darkwave lead")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.025, decay=0.24, sustain=0.6, release=0.22, gate=gate)
+filtered = svf_lowpass(freq=0.12, resonance=0.20, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)

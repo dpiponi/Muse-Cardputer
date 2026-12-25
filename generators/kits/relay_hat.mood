@@ -1,0 +1,7 @@
+title("Relay hat")
+tail = knob("Closure", default=0.023, minimum=0.012, maximum=0.035)
+metal = audio_sin(freq=transpose(pitch, 48), sync=0)
+edge = audio_sin(freq=transpose(pitch, 54.4), sync=0)
+air = white_noise(level=0.54)
+choke = adsr(gate=gate, attack=0, decay=0.01, sustain=1, release=tail)
+output((air + 0.55 * metal * edge) * choke)

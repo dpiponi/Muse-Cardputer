@@ -1,0 +1,15 @@
+title("Small hours steel")
+bend = knob("Bend", default=1.4, minimum=0.65, maximum=2)
+slide = knob("Slide time", default=0.105, minimum=0.065, maximum=0.16)
+swell = knob("Volume pedal", default=0.105, minimum=0.06, maximum=0.19)
+partner = knob("Open fifth", default=0.29, minimum=0.13, maximum=0.42)
+shake = knob("Vibrato", default=0.055, minimum=0.025, maximum=0.09)
+
+# One string moves up under a stationary fifth, like a pedal bend.
+pull = adsr(gate=gate, attack=0, decay=slide, sustain=0, release=0.012)
+hand = lfo_sin(rate=4.6, sync=0)
+string = audio_sin(freq=transpose(pitch, hand * shake - bend * pull), sync=0)
+high = audio_sin(freq=transpose(pitch, 12 + hand * shake - bend * pull), sync=0)
+open_string = audio_sin(freq=transpose(pitch, 7.02), sync=0)
+pedal = adsr(gate=gate, attack=swell, decay=0.55, sustain=0.72, release=0.72)
+output(0.58 * pedal * (string + 0.23 * high + partner * open_string))

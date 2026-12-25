@@ -1,0 +1,8 @@
+title("Dock rim")
+tone = knob("Rim", default=10, minimum=7, maximum=13)
+wood = audio_sin(freq=transpose(pitch, tone), sync=0)
+ring = audio_sin(freq=transpose(pitch, tone + 9.5), sync=0)
+tick = white_noise(level=0.16)
+snap = adsr(gate=gate, attack=0, decay=0.002, sustain=0, release=0.001)
+shell = adsr(gate=gate, attack=0, decay=0.01, sustain=0.7, release=0.019)
+output(tick * snap + shell * (0.38 * wood + 0.21 * ring))

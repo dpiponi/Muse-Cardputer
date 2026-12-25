@@ -1,0 +1,8 @@
+title("italo_disco bass")
+osc = soft_saw(freq=pitch)
+env = adsr(attack=0.002, decay=0.13, sustain=0.2, release=0.06, gate=gate)
+sweep = vca(cv=0.18, signal=env)
+cutoff = sum(signal1=0.09, signal2=sweep)
+filtered = svf_lowpass(freq=cutoff, resonance=0.28, signal=osc)
+voice = vca(cv=env, signal=filtered)
+output(voice)
