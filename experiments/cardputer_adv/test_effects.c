@@ -1,10 +1,13 @@
 #include "src/effects.h"
 #include "src/noise.h"
 #include "../compact_c/build/playback.h"
+#include "../compact_c/build/genre_count.h"
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+enum { MUSIC_TRANCE=0, MUSIC_SEVENTIES=5, MUSIC_CHIPTUNE=6, MUSIC_BERLIN_SCHOOL=7,
+       MUSIC_AMBIENT=8, MUSIC_NOISE=14, MUSIC_POST_PUNK=24, MUSIC_SPACE_ROCK=25 };
 int main(void) {
  static Effects a,b;
  EffectPlan chain={.echo=1,.tremolo=1,.tremolo_beats=1,
@@ -21,9 +24,9 @@ int main(void) {
   difference+=fabsf(effects_process(&a,sample)-effects_process(&b,sample));
  }
  assert(difference>.01f);
- for(unsigned genre=0;genre<20;genre++) {
+ for(unsigned genre=0;genre<MUSIC_GENRE_COUNT;genre++) {
   effects_init(&a,&performances[genre][0].effects,42,120);effects_init(&b,&performances[genre][0].effects,42,120);
-  assert(a.delay_frames==12000 || (genre==4 && a.delay_frames==18000));
+  assert(a.delay_frames==12000 || (performances[genre][0].effects.dotted && a.delay_frames==18000));
   assert(a.mode==b.mode); assert(strcmp(effects_name(&a),effects_name(&b))==0);
   double diff=0,tail=0;
   for(int i=0;i<200000;i++) {
@@ -39,7 +42,7 @@ int main(void) {
   printf("genre %u: %s stable, deterministic, bypass works\n",genre,effects_name(&b));
  }
  for(unsigned seed=0;seed<12;seed++) {
-  effects_init(&a,&performances[18][0].effects,seed,105);
+  effects_init(&a,&performances[MUSIC_SEVENTIES][0].effects,seed,105);
   assert(a.mode==FX_PHASER && a.enabled && a.regen>=.5f);
   float peak=0;
   for(int i=0;i<600000;i++) {
@@ -52,7 +55,7 @@ int main(void) {
  }
  const unsigned tempos[]={60,64,90,120,180};
  for(unsigned k=0;k<sizeof(tempos)/sizeof(tempos[0]);k++) {
-  effects_init(&a,&performances[0][0].effects,42,tempos[k]);
+  effects_init(&a,&performances[MUSIC_TRANCE][0].effects,42,tempos[k]);
   a.enabled=1;a.mode=FX_OFF;a.saturation=0;a.tremolo=0;
   a.echo_enabled=1;a.reverb_enabled=0;a.echo_feedback=.38f;
   unsigned frames=48000u*30u/tempos[k]; assert(a.delay_frames==frames);
@@ -80,7 +83,7 @@ int main(void) {
  assert(fabsf(a.echo_feedback-.25f)<.002f);
  puts("Echo throws retain tails, filter repeats and ride back down");
  /* Isolate post-punk tremolo: at 120 BPM one cycle is 24000 samples. */
- effects_init(&a,&performances[6][0].effects,42,120);a.enabled=1;a.mode=FX_OFF;
+ effects_init(&a,&performances[MUSIC_POST_PUNK][0].effects,42,120);a.enabled=1;a.mode=FX_OFF;
  a.echo_enabled=0;a.reverb_enabled=0;a.saturation=0;a.tremolo=1;
  float first=0,mid=0,last=0;
  for(int i=0;i<=24000;i++) {
@@ -98,13 +101,13 @@ int main(void) {
   effects_init(&a,&varying,seed,110); sat+=a.saturation; chorus+=a.mode==FX_CHORUS;
   echo+=a.echo_enabled;reverb+=a.reverb_enabled;
   if(a.saturation) {if(a.saturation_drive<min_drive)min_drive=a.saturation_drive; if(a.saturation_drive>max_drive)max_drive=a.saturation_drive;}
-  effects_init(&a,&performances[7][0].effects,seed,96);phaser+=a.mode==FX_PHASER;tremolo+=a.tremolo;
+  effects_init(&a,&performances[MUSIC_SPACE_ROCK][0].effects,seed,96);phaser+=a.mode==FX_PHASER;tremolo+=a.tremolo;
  }
  assert(sat>0 && sat<500 && chorus>0 && chorus<500);
  assert(echo>0 && echo<500 && reverb>0 && reverb<500);
  assert(phaser>0 && phaser<500 && tremolo>0 && tremolo<500);
  assert(max_drive-min_drive>0.5f);
- effects_init(&a,&performances[6][0].effects,1,130);a.enabled=1;a.saturation=1;a.bass_saturation=1;
+ effects_init(&a,&performances[MUSIC_POST_PUNK][0].effects,1,130);a.enabled=1;a.saturation=1;a.bass_saturation=1;
  /* Same calibrated signal with two different raw patch levels. */
  a.mode=FX_OFF; a.echo_enabled=a.reverb_enabled=a.tremolo=0;
  effects_set_levels(&a,.75f,.25f);
@@ -118,7 +121,7 @@ int main(void) {
  assert(low>0 && low<1.55f*.125f*effects_process_bass(&a,.6f));
  a.enabled=0;
  assert(effects_process_bass(&a,.6f)==.6f && effects_process(&a,.2f)==.2f);
- effects_init(&a,&performances[3][0].effects,42,65);effects_tape(&a,42,64000,96000);
+ effects_init(&a,&performances[MUSIC_AMBIENT][0].effects,42,65);effects_tape(&a,42,64000,96000);
  a.mode=FX_OFF; a.reverb_enabled=0;
  assert(a.tape_length>=64000 && a.tape_length<=96000);
  assert(sizeof a.echo==48000);
@@ -135,7 +138,7 @@ int main(void) {
  /* The delayed decoder must reproduce the previous lap's predictor
     even when the last code uses only half of the final byte. */
  for(unsigned length=TAPE_CAPACITY-1;length<=TAPE_CAPACITY;length++) {
-  effects_init(&a,&performances[3][1].effects,47,70);
+  effects_init(&a,&performances[MUSIC_AMBIENT][1].effects,47,70);
   effects_tape(&a,47,length,length);
   a.mode=FX_OFF; a.reverb_enabled=0;
   TapePredictor prior={0};
@@ -153,7 +156,7 @@ int main(void) {
  for(unsigned variant=0;variant<3;variant++) {
   NoiseLayer v,w;
   noise_init(&v,variant,83);noise_init(&w,variant,83);
-  effects_init(&a,&performances[17][0].effects,83,100);effects_init(&b,&performances[17][0].effects,83,100);
+  effects_init(&a,&performances[MUSIC_NOISE][0].effects,83,100);effects_init(&b,&performances[MUSIC_NOISE][0].effects,83,100);
   assert(!a.echo_enabled);
   float prev=0; double diff=0;
   for(unsigned bar=0;bar<24;bar++) {
@@ -173,7 +176,7 @@ int main(void) {
  }
  unsigned berlin_echo=0,regular=0,dotted=0;
  for(unsigned seed=0;seed<500;seed++) {
-  effects_init(&a,&performances[4][2].effects,seed,110);berlin_echo+=a.echo_enabled;
+  effects_init(&a,&performances[MUSIC_BERLIN_SCHOOL][2].effects,seed,110);berlin_echo+=a.echo_enabled;
   if(a.delay_frames==13090)regular++; if(a.delay_frames==19635)dotted++;
  }
  assert(berlin_echo>350 && berlin_echo<500 && regular>0 && dotted>0);

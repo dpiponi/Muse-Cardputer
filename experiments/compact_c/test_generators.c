@@ -2,6 +2,15 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+static int has_legacy_variants(unsigned genre) {
+ return genre==MUSIC_SYNTHWAVE || genre==MUSIC_GOTH || genre==MUSIC_DARKSYNTH ||
+        genre==MUSIC_AMBIENT || genre==MUSIC_BERLIN_SCHOOL || genre==MUSIC_CHIPTUNE ||
+        genre==MUSIC_POST_PUNK || genre==MUSIC_SPACE_ROCK || genre==MUSIC_BAROQUE ||
+        genre==MUSIC_TRANCE || genre==MUSIC_POP || genre==MUSIC_IDM || genre==MUSIC_FILM ||
+        genre==MUSIC_MINIMAL || genre==MUSIC_INDUSTRIAL || genre==MUSIC_EXPERIMENTAL ||
+        genre==MUSIC_FOLK || genre==MUSIC_NOISE || genre==MUSIC_SEVENTIES || genre==MUSIC_HIP_HOP ||
+        genre==MUSIC_GOTH;
+}
 static int changed(MusicEvent a,MusicEvent b) {
  return a.chord!=b.chord || a.melody_on!=b.melody_on || (a.melody_on && a.melody!=b.melody) || a.bass_on!=b.bass_on || (a.bass_on && a.bass!=b.bass);
 }
@@ -69,15 +78,15 @@ int main(void) {
   for(unsigned gen=0;gen<3;gen++) {
    music_init_genre_variant(&variants[gen],29,genre,gen);music_init_genre_variant(&repeats[gen],29,genre,gen);
    assert(variants[gen].generator==gen && strlen(music_generator_name(&variants[gen]))>0);
-   if(gen && genre<=MUSIC_HIP_HOP) {
+   if(gen && has_legacy_variants(genre)) {
             if(genre==MUSIC_AMBIENT) {
              assert(variants[0].family==5 && variants[gen].family==1); /* Dorian vs natural minor for seed 29. */
             } else assert(variants[gen].family==variants[0].family);
-            if(genre==0) {
+            if(genre==MUSIC_SYNTHWAVE) {
              assert(variants[0].bpm>=84 && variants[0].bpm<=98);
              if(gen==1) assert(variants[gen].bpm>=100 && variants[gen].bpm<=112);
              else assert(variants[gen].bpm>=113 && variants[gen].bpm<=124);
-            } else if(genre==4) {
+            } else if(genre==MUSIC_BERLIN_SCHOOL) {
              assert(variants[0].bpm>=72 && variants[0].bpm<=88);
              if(gen==1) assert(variants[gen].bpm>=94 && variants[gen].bpm<=108);
              else assert(variants[gen].bpm>=112 && variants[gen].bpm<=126);
@@ -111,7 +120,7 @@ int main(void) {
     repeat for the same seed, and be reflected in the played events. */
  unsigned rhythms=0;
  for(unsigned seed=0;seed<128;seed++) {
-  Music a,b; music_init_genre_variant(&a,seed,4,1); music_init_genre_variant(&b,seed,4,1);
+  Music a,b; music_init_genre_variant(&a,seed,MUSIC_BERLIN_SCHOOL,1); music_init_genre_variant(&b,seed,MUSIC_BERLIN_SCHOOL,1);
   assert(a.bass_mask==b.bass_mask);
   assert(a.bass_mask==0xaau || a.bass_mask==0x49u);
   rhythms |= a.bass_mask==0xaa ? 1u : 2u;

@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdio>
 #include <cstring>
-#define MUSE_VERSION "1.0.0-rc1"
+#define MUSE_VERSION "1.2.0"
 
 namespace muse_ui {
 enum Page { Player, Help, Timing };

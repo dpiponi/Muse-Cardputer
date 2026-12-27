@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include "src/industrial.h"
 #include "src/idm.h"
+enum { MUSIC_GOTH=26, MUSIC_TRANCE=0, MUSIC_FOLK=22,
+       MUSIC_POST_PUNK=24, MUSIC_HIP_HOP=15 };
 
 static void test_breaks(void) {
  const Breakbeat *pinwheel=performances[11][2].breakbeat;
@@ -54,13 +56,13 @@ int main(void) {
    last=steel.phrase;
   }
  }
- const FramePattern *lilt=performances[16][0].frame;
- const Groove *dance=performances[9][0].groove, *goth=performances[1][0].groove;
+ const FramePattern *lilt=performances[MUSIC_FOLK][0].frame;
+ const Groove *dance=performances[MUSIC_TRANCE][0].groove, *goth=performances[MUSIC_GOTH][0].groove;
  assert(lilt && dance && goth && dance->duck);
- assert(goth==performances[1][2].groove);
+ assert(goth==performances[MUSIC_GOTH][2].groove);
  for(unsigned t=0;t<64;t++) {
   Drums kit; drums_init(&kit,42);
-  drums_tick(&kit,performances[6][1].groove,t);
+  drums_tick(&kit,performances[MUSIC_POST_PUNK][1].groove,t);
   assert(kit.snare_amp==(t%32==29?.38f:t%4==2?.93f:0.f));
   assert((kit.kick_amp>0)==(t%4==0 || t%16==11 || t%32==31));
   drums_init(&kit,42);
@@ -88,7 +90,7 @@ int main(void) {
   for(unsigned t=0;t<32;t++) {
    unsigned count=0;
    for(unsigned off=0;off<17561;) {
-    unsigned end=pattern_block(&kit,&performances[19][v].beat,1,t,off,17561);
+    unsigned end=pattern_block(&kit,&performances[MUSIC_HIP_HOP][v].beat,1,t,off,17561);
     assert(end>off && end<=17561);
     off=end; count++;
    }
@@ -97,9 +99,9 @@ int main(void) {
  }
  static Effects sampler;
  sampler.enabled=1;
- for(unsigned i=0;i<1000;i++) sample_chops(&sampler,performances[19][2].chops,i==270?.5f:0,0,i,1000);
- assert(sample_chops(&sampler,performances[19][2].chops,0,3,729,1000)>.4f);
- assert(sample_chops(&sampler,performances[19][2].chops,0,7,270,1000)>.4f);
+ for(unsigned i=0;i<1000;i++) sample_chops(&sampler,performances[MUSIC_HIP_HOP][2].chops,i==270?.5f:0,0,i,1000);
+ assert(sample_chops(&sampler,performances[MUSIC_HIP_HOP][2].chops,0,3,729,1000)>.4f);
+ assert(sample_chops(&sampler,performances[MUSIC_HIP_HOP][2].chops,0,7,270,1000)>.4f);
  Drums a,b;drums_init(&a,42);drums_init(&b,42);
  double kick=0,hat=0,tail=0;
  drums_tick(&a,dance,0);drums_tick(&b,dance,0);assert(drums_duck(&a)<.6f);

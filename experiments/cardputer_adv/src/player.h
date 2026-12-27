@@ -38,7 +38,7 @@ static unsigned tickFrames=12000, offset=12000, slot=0;
 static_assert(sizeof(gains)/sizeof(gains[0])>=MUSIC_GENRE_COUNT,"Rebuild instrument levels");
 static float leadGain, bassGain;
 static unsigned bassLevel=10;
-static uint8_t volume=128, genre=MUSIC_GOTH;
+static uint8_t volume=128, genre=0;
 static uint32_t seed=0;
 #include "hits.h"
 static uint8_t padNotes[3];

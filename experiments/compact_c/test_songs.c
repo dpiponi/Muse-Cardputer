@@ -156,7 +156,7 @@ static void check_sections(void) {
 }
 
 static void check_arrangements(void) {
-    const unsigned scores[][2]={{0,1},{1,0},{4,1},{9,1},{11,1},{18,1}};
+    const unsigned scores[][2]={{MUSIC_SYNTHWAVE,1},{MUSIC_GOTH,0},{MUSIC_BERLIN_SCHOOL,1},{MUSIC_TRANCE,1},{MUSIC_IDM,1},{MUSIC_SEVENTIES,1}};
     for(unsigned i=0;i<sizeof(scores)/sizeof(scores[0]);i++) {
         unsigned lengths[SEEDS]={0};
         for(unsigned seed=0;seed<SEEDS;seed++) {

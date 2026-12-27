@@ -55,7 +55,7 @@ static void check_solved_parts(void) {
     unsigned contrary=0, similar=0, pairs=0, answers=0;
     for(unsigned variant=1;variant<=2;variant++) for(unsigned seed=0;seed<96;seed++) {
         Music m;
-        music_init_genre_variant(&m,seed,8,variant);
+        music_init_genre_variant(&m,seed,MUSIC_BAROQUE,variant);
         MusicEvent last={0};
         int upper=0, lower=0;
         for(unsigned t=0;t<512;t++) {
@@ -92,9 +92,9 @@ int main(void) {
     check_solved_parts();
     for(unsigned i=0;i<25;i++) {
         uint32_t seed=i?i:1110369863u;
-        check(8,0,seed,1);
-        check(4,2,seed,0);
-        check(5,2,seed,0);
+        check(MUSIC_BAROQUE,0,seed,1);
+        check(MUSIC_BERLIN_SCHOOL,2,seed,0);
+        check(MUSIC_CHIPTUNE,2,seed,0);
     }
     return 0;
 }

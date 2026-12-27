@@ -10,6 +10,15 @@ static const unsigned chords[8][5]={
  {0x211,0x221,0x224,0x910,0x111}, {0x211,0x884,0x244,0x890,0x091},
  {0x212,0x884,0x244,0x890,0x844}, {0x221,0x884,0x091,0x890,0x224}
 };
+static int has_three_modes(unsigned genre) {
+ return genre==MUSIC_SYNTHWAVE || genre==MUSIC_GOTH || genre==MUSIC_DARKSYNTH ||
+        genre==MUSIC_BERLIN_SCHOOL || genre==MUSIC_CHIPTUNE || genre==MUSIC_POST_PUNK ||
+        genre==MUSIC_SPACE_ROCK || genre==MUSIC_BAROQUE || genre==MUSIC_TRANCE ||
+        genre==MUSIC_POP || genre==MUSIC_IDM || genre==MUSIC_MINIMAL ||
+        genre==MUSIC_INDUSTRIAL || genre==MUSIC_EXPERIMENTAL || genre==MUSIC_FOLK ||
+        genre==MUSIC_NOISE || genre==MUSIC_SEVENTIES || genre==MUSIC_HIP_HOP ||
+        genre==MUSIC_GOTH;
+}
 static void check_voicings(void) {
  for(int family=0;family<8;family++) for(int shift=-6;shift<=5;shift++) {
   Music m={0}; m.family=family; m.transpose=shift;
@@ -46,7 +55,7 @@ int main(void) {
     MusicEvent e=music_next(&m); unsigned note=(e.melody-m.transpose)%12;
     assert(scales[m.family] & (1u<<note));
     if(t%8==0 || t%8==4) assert(chords[m.family][e.chord] & (1u<<note));
-    if(genre==8 && generator==2)
+    if(genre==MUSIC_BAROQUE && generator==2)
      assert(chords[m.family][e.chord] & (1u<<note));
     if(genre==MUSIC_POST_PUNK && generator==1) {
      assert(scales[m.family] & (1u<<((e.bass-m.transpose)%12)));
@@ -67,10 +76,10 @@ int main(void) {
     if(t%8==0) { root=music_chord_root(&m)%12; previous=-1; }
     unsigned bar=t/8%8;
     int middle=bar==3 && (genre==MUSIC_FILM || (genre==MUSIC_GOTH && generator==0)
-                          || (genre==8 && generator==2));
+                          || (genre==MUSIC_BAROQUE && generator==2));
     int fluent=(genre==MUSIC_FILM && generator==1) ||
-               ((genre==0 || genre==3 || genre==8) && generator==0);
-    if(genre<=MUSIC_HIP_HOP && (middle || bar==7 || fluent || (genre==MUSIC_GOTH && generator==0))) {
+               ((genre==MUSIC_SYNTHWAVE || genre==MUSIC_AMBIENT || genre==MUSIC_BAROQUE) && generator==0);
+    if(has_three_modes(genre) && (middle || bar==7 || fluent || (genre==MUSIC_GOTH && generator==0))) {
      if(e.melody_on) {
       if(previous>=0) {
        assert(fluent || previous!=e.melody);
@@ -91,7 +100,7 @@ int main(void) {
   }
   if(genre==MUSIC_AMBIENT) assert(__builtin_popcount(seen)==5); /* Night Ferry adds major and Mixolydian. */
   else if(genre==MUSIC_FILM) assert(seen==0x9e); /* minor, major, Phrygian, harmonic minor, Lydian */
-  else if(genre<=MUSIC_HIP_HOP) assert(__builtin_popcount(seen)==3);
+  else if(has_three_modes(genre)) assert(__builtin_popcount(seen)==3);
   printf("%s: all generators and modes match harmony and start sections on tonic\n",music_genre_name(genre));
  }
  return 0;

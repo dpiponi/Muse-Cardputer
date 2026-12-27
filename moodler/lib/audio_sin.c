@@ -9,6 +9,16 @@ void init_sin(struct Sin *state) {
 }
 
 float step_sin(struct Sin *state, float dt, float frequency, float sync) {
+    /* A free-running sine has no discontinuity to correct. Avoid the BLEP
+       ring-buffer path used by hard-synced oscillators. */
+    if (sync == 0.0f && state->last_sync == 0.0f) {
+        float result = sinf(state->phase);
+        state->phase += dt*2.0f*3.14159265358979323846f*frequency;
+        if (state->phase >= 2.0f*3.14159265358979323846f)
+            state->phase -= 2.0f*3.14159265358979323846f;
+        state->last_sync = sync;
+        return result;
+    }
     float period = 1.0f/frequency;
     float sync_time;
     float normalised_f = frequency*dt;

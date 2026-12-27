@@ -227,7 +227,7 @@ void music_init_genre_variant(Music *m,uint32_t seed,uint8_t genre,uint8_t gener
 void music_init_genre(Music *m,uint32_t seed,uint8_t genre) {
     music_init_genre_variant(m,seed,genre,(uint8_t)(tempo_random(seed^0xa6173c5du)%3u));
 }
-void music_init(Music *m,uint32_t seed) { music_init_genre(m,seed,MUSIC_GOTH); }
+void music_init(Music *m,uint32_t seed) { music_init_genre(m,seed,MUSIC_TRANCE); }
 
 static float bias(int preference) {
     return preference>0 ? 3.f : preference==0 ? 1.f : preference==-1 ? 1.f/3.f : 0.f;

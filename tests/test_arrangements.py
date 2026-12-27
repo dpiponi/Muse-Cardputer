@@ -10,8 +10,9 @@ class ArrangementTests(unittest.TestCase):
         self.assertEqual(len(groups), len(GENRES))
         self.assertGreaterEqual(len(GENRES), 20)
         self.assertTrue(all(len(group) == 3 for group in groups))
-        self.assertEqual(groups[1][0].name, "Dark drive")
-        self.assertEqual(groups[1][0].lead, "xx.xx.xx")
+        goth_index = next(i for i, (package, _) in enumerate(GENRES) if package == "retired.goth")
+        self.assertEqual(groups[goth_index][0].name, "Dark drive")
+        self.assertEqual(groups[goth_index][0].lead, "xx.xx.xx")
         self.assertIn('{"Dark drive",MOTIF,0xdb,0xdb,1,1,1,7,0xdb,0xdb,', c_header())
 
     def test_impossible_destination(self):

@@ -138,9 +138,15 @@ class PerformanceTests(unittest.TestCase):
             for j, (g, v) in enumerate(original):
                 pool, pair = choices[-1][j]
                 folder = Path(extra[j].__file__).resolve().parent
-                expected = tuple(((folder / name).resolve(), role) if name.endswith(".mood") else name
-                                 for role, name in zip(("lead", "bass"), extra[j].performance.voices))
-                self.assertEqual(pools[pool][pair], expected)
+                def resolve(names):
+                    return tuple(((folder / name).resolve(), role) if name.endswith(".mood") else name
+                                 for role, name in zip(("lead", "bass"), names))
+                choices_for_pair = [resolve(extra[j].performance.voices)]
+                choices_for_pair.extend(resolve(names) for names in extra[j].performance.other_pairs)
+                if pair == -2:
+                    self.assertEqual(pools[pool], choices_for_pair)
+                else:
+                    self.assertEqual(pools[pool][pair], choices_for_pair[0])
             self.assertIn("Remix", registry.c_header())
             self.assertIn("KIT_PATTERN", registry.playback_header())
             self.assertIn(str(len(groups)) + "};", registry.menu_header())

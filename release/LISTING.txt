@@ -1,10 +1,10 @@
 Muse Music Box
-1.0.0-rc1
+1.2.0
 M5Stack Cardputer ADV
 
 Turn your Cardputer ADV into a pocket music generator. Muse composes and synthesizes music live on the device. No Wi-Fi, microSD card or computer needed after installation.
 
-Explore 24 genres and 72 generators, from Synthwave and 80s Pop to Sacred, Dub and IDM. Try Retro motif for electric keys, Tape Garden for long looping echoes or Cathedral for two synthetic singers. Instruments and effects vary with the seed.
+Explore 24 genres and 72 generators, from Trance and Synthwave to Electro-funk, Sacred, Dub and IDM. Try Retro motif for electric keys, Tape Garden for long looping echoes or Cathedral for two synthetic singers. Instruments and effects vary with the seed.
 
 Playback starts automatically. Press H for help.
 P / N  Previous or next genre

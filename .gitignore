@@ -18,3 +18,4 @@ renders/
 /experiments/cardputer_adv/src/instruments_table.c
 /experiments/cardputer_adv/src/instruments.h
 /experiments/ios/Muse.xcodeproj/project.xcworkspace/
+.aider*
