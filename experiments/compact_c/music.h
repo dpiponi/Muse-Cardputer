@@ -6,6 +6,7 @@
 
 enum { BASS_NORMAL, BASS_ROOTS, BASS_DOUBLE, BASS_OFF };
 enum { DRUMS_FULL, DRUMS_KICK, DRUMS_OFF };
+enum { MUSIC_MAX_PERMUTATION_ROWS=32 };
 typedef struct {
     uint8_t bars, length, order[8];
     int8_t direction, offset;
@@ -38,17 +39,19 @@ typedef struct {
     uint8_t part_bar, part_pos;
     const char *form, *pulse, *figure_form;
     char mode_label[28];
+    uint32_t permutation_path[MUSIC_MAX_PERMUTATION_ROWS];
 } Music;
 typedef struct {
     uint32_t tick; uint8_t chord, section, melody, bass, melody_on, bass_on;
     uint8_t lead_tie, bass_tie, lead_link, bass_link;
 } MusicEvent;
 #include "genre_count.h"
-enum { MUSIC_TRANCE=0, MUSIC_SYNTHWAVE=1, MUSIC_DARKSYNTH=2, MUSIC_ELECTRO_FUNK=3, MUSIC_POP=4, MUSIC_SEVENTIES=5, MUSIC_CHIPTUNE=6, MUSIC_BERLIN_SCHOOL=7, MUSIC_AMBIENT=8, MUSIC_PROGRESSIVE_TECHNO=9, MUSIC_BIG_BEAT=10, MUSIC_IDM=11, MUSIC_INDUSTRIAL=12, MUSIC_EXPERIMENTAL=13, MUSIC_NOISE=14, MUSIC_HIP_HOP=15, MUSIC_DUB=16, MUSIC_PSYCH_FUSION=17, MUSIC_BAROQUE=18, MUSIC_FILM=19, MUSIC_MINIMAL=20, MUSIC_THRASH_METAL=21, MUSIC_FOLK=22, MUSIC_SACRED=23, MUSIC_POST_PUNK=24, MUSIC_SPACE_ROCK=25, MUSIC_GOTH=26 };
+enum { MUSIC_TRANCE=0, MUSIC_SYNTHWAVE=1, MUSIC_DARKSYNTH=2, MUSIC_ELECTRO_FUNK=3, MUSIC_POP=4, MUSIC_SEVENTIES=5, MUSIC_CHIPTUNE=6, MUSIC_BERLIN_SCHOOL=7, MUSIC_AMBIENT=8, MUSIC_PROGRESSIVE_TECHNO=9, MUSIC_BIG_BEAT=10, MUSIC_IDM=11, MUSIC_INDUSTRIAL=12, MUSIC_EXPERIMENTAL=13, MUSIC_NOISE=14, MUSIC_HIP_HOP=15, MUSIC_DUB=16, MUSIC_PSYCH_FUSION=17, MUSIC_BAROQUE=18, MUSIC_PERCUSSION=19, MUSIC_FILM=20, MUSIC_MINIMAL=21, MUSIC_THRASH_METAL=22, MUSIC_FOLK=23, MUSIC_SACRED=24, MUSIC_POST_PUNK=25, MUSIC_SPACE_ROCK=26, MUSIC_GOTH=27 };
 void music_init(Music *m, uint32_t seed);
 void music_init_genre(Music *m, uint32_t seed, uint8_t genre);
 void music_init_genre_variant(Music *m, uint32_t seed, uint8_t genre, uint8_t generator);
 int music_is_octave_canon(const Music *m);
+int music_uses_permutation_rows(const Music *m);
 const char *music_generator_name(const Music *m);
 const char *music_genre_name(uint8_t genre);
 unsigned music_genre_bpm(uint8_t genre); /* Nominal genre tempo. */

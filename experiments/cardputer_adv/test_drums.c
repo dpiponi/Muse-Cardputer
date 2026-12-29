@@ -7,8 +7,8 @@
 #include <stdio.h>
 #include "src/industrial.h"
 #include "src/idm.h"
-enum { MUSIC_GOTH=26, MUSIC_TRANCE=0, MUSIC_FOLK=22,
-       MUSIC_POST_PUNK=24, MUSIC_HIP_HOP=15 };
+enum { MUSIC_GOTH=27, MUSIC_TRANCE=0, MUSIC_FOLK=23,
+       MUSIC_POST_PUNK=25, MUSIC_HIP_HOP=15 };
 
 static void test_breaks(void) {
  const Breakbeat *pinwheel=performances[11][2].breakbeat;

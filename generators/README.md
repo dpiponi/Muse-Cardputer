@@ -321,6 +321,37 @@ conditions `"early"` and `"late"` are mutually exclusive. See
 [Pinwheel](idm/pinwheel.py) for a kick that switches positions.
 [Sun Print](idm/sun_print.py) adds pitch drift with `wow` and `flutter`.
 
+### Give the drums a form
+
+`Breakbeat.form` repeats a sequence of named sections. Each visit to a
+section chooses one of its phrases using the song seed. A phrase is a
+tuple of the same `Hit` rules used above.
+
+```python
+from muse.performance import Breakbeat, DrumSection, Hit
+
+call = DrumSection("Call", bars=2, phrases=(
+    (Hit("kick", (0, 10, 16), .8),),
+    (Hit("kick", (0, 12, 22), .75),),
+))
+reply = DrumSection("Reply", bars=1, phrases=(
+    (Hit("snare", (6, 14, 24), .6),),
+))
+drums = Breakbeat(
+    hits=(Hit("hat", (0, 8, 16, 24), .25),),
+    form=(call, reply),
+)
+```
+
+The backing `hits` play across the whole form. Section rhythms start
+counting steps and bars at their own entrance, and their hits take
+precedence when they play the same lane at the same step. Use an empty
+phrase tuple for a section with backing alone, or omit backing by passing
+`hits=()`. [Taiko Procession](percussion/taiko_procession.py) uses this
+with a small supporting drum, deeper calls, rim replies, and a closing cue.
+Its original phrases follow the template approach in
+[Compose By Number](https://taiko.la/sites/default/files/compose_by_number_workbook_draft_121126.pdf#page=3).
+
 ### Metal percussion
 
 [Live Wire](industrial/live_wire.py) combines three 16-step lines named
@@ -331,6 +362,22 @@ in bars. For more variation replace `steel` with 2 to 16 two-bar
 `steel_phrases` as in [Drop Hammer](industrial/drop_hammer.py).
 An uppercase X gives a full hit, a lowercase x gives a lighter tap.
 The player draws each phrase once before reshuffling.
+
+## Write a block of permutation rows
+
+[Change Ringing](percussion/change_ringing.py) uses `PermutationRows`
+to give each bell one strike per row. Supply three to six MIDI notes in
+rounds order. A change is a tuple of one-based places, where place 1
+swaps the first and second notes. Swaps in the same change cannot overlap.
+Set the number of distinct rows (up to 32) and the gap after each row in
+eighth notes. For example, `changes=((1,), (2,), (1, 3))` is valid on
+four bells. The lowest-numbered end of the list starts the row, and the
+last note in the list plays through the bass patch.
+
+The player searches for a closed block when the score starts, with a fixed
+budget. If the search runs out of work, it uses the block validated at build
+time. The block repeats from rounds, and this row source supplies the notes
+and gates directly.
 
 ## Write a phrase
 

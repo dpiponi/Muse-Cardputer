@@ -1,24 +1,39 @@
 #pragma once
 #include <cstdio>
+#include <cstdint>
 #include <cstring>
 #define MUSE_VERSION "1.2.0"
 
 namespace muse_ui {
-enum Page { Player, Help, Timing };
+enum Page { Player, Help, Timing, Spectrum };
 struct Info {
     const char *genre, *generator, *mode, *lead, *bass, *fx;
     unsigned bpm, volume, bassPercent, position, count;
     unsigned long seed;
     double average, peak;
+    const uint8_t *spectrum;
 };
 
 inline Page navigate(Page page, char key) {
     if (key=='h') return page==Help ? Player : Help;
     if (key=='t') return page==Timing ? Player : Timing;
+    if (key=='a') return page==Spectrum ? Player : Spectrum;
     return Player;
 }
 
 // Fixed 6x8 cells, no framebuffer or heap allocation on refresh.
+template<class Display>
+void drawSpectrumBars(Display &d, const uint8_t *spectrum) {
+    const unsigned panel=0x10E8, mint=0x37B6;
+    constexpr int top=45, bottom=115, height=bottom-top;
+    for(unsigned i=0;i<8;i++) {
+        int x=12+(int)i*27;
+        int h=spectrum?(spectrum[i]*height+127)/255:0;
+        if(h<height) d.fillRect(x,top,16,height-h,panel);
+        if(h>0) d.fillRect(x,bottom-h,16,h,mint);
+    }
+}
+
 template<class Display>
 void draw(Display &d, Page page, const Info &s) {
     const unsigned navy=0x0864, panel=0x10E8, mint=0x37B6, ivory=0xFF99,
@@ -36,13 +51,13 @@ void draw(Display &d, Page page, const Info &s) {
     text(34,4,ivory,"MUSE",2);
     text(90,10,muted,"v" MUSE_VERSION);
     d.fillRoundRect(176,3,59,17,4,coral);
-    text(184,8,navy,page==Player?"H  HELP":page==Help?"H  BACK":"T  BACK");
+    text(184,8,navy,page==Player?"H  HELP":page==Help?"H  BACK":page==Timing?"T  BACK":"A  BACK");
     d.fillRect(0,23,240,1,panel);
     if(page==Help) {
-        const char *keys[]={"P / N","G","R","S","1 / 2","3 / 4","E","T"};
+        const char *keys[]={"P / N","G","R","S","1 / 2","3 / 4","E","T / A"};
         const char *actions[]={"Previous / next genre","Next generator, same seed",
             "Remix current genre","New seed, same generator",
-            "Volume down / up","Bass down / up","Toggle effects or noise","Show render load"};
+            "Volume down / up","Bass down / up","Toggle effects or noise","Render load / spectrum"};
         for(int i=0;i<8;i++) {
             text(7,29+13*i,mint,keys[i]);
             text(56,29+13*i,ivory,actions[i]);
@@ -57,6 +72,14 @@ void draw(Display &d, Page page, const Info &s) {
         text(6,74,coral,line,2);
         text(6,102,muted,"100% = one audio buffer duration");
         text(6,117,muted,"Resets on a score change");
+        return;
+    }
+    if(page==Spectrum) {
+        static const char *labels[]={"47","94","188","375","750","1.5k","3k","4.7k"};
+        text(6,31,mint,"OUTPUT SPECTRUM");
+        d.fillRoundRect(4,42,232,77,4,panel);
+        drawSpectrumBars(d,s.spectrum);
+        for(unsigned i=0;i<8;i++) text(12+(int)i*27,120,ivory,labels[i]);
         return;
     }
     snprintf(line,sizeof line,"%02u/%02u  %.22s",s.position,s.count,s.genre);

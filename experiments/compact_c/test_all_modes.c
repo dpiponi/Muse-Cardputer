@@ -53,6 +53,7 @@ int main(void) {
    unsigned root=0;
    for(unsigned t=0;t<512;t++) {
     MusicEvent e=music_next(&m); unsigned note=(e.melody-m.transpose)%12;
+    if(music_uses_permutation_rows(&m)) continue;
     assert(scales[m.family] & (1u<<note));
     if(t%8==0 || t%8==4) assert(chords[m.family][e.chord] & (1u<<note));
     if(genre==MUSIC_BAROQUE && generator==2)
@@ -72,7 +73,8 @@ int main(void) {
      delayed[t%8]=e.melody_on?e.melody:0;
     } else if(genre!=MUSIC_POST_PUNK || generator!=1 || t%4==0)
      assert(chords[m.family][e.chord] & (1u<<((e.bass-m.transpose)%12)));
-    if(t%64==0) assert(e.chord==0);
+    unsigned harmony_cycle=m.chord_bars>2 ? 64u*m.chord_bars : 64u;
+    if(t%harmony_cycle==0) assert(e.chord==0);
     if(t%8==0) { root=music_chord_root(&m)%12; previous=-1; }
     unsigned bar=t/8%8;
     int middle=bar==3 && (genre==MUSIC_FILM || (genre==MUSIC_GOTH && generator==0)

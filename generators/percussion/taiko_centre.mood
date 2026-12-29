@@ -1,0 +1,12 @@
+title("Taiko centre")
+# Keep the fundamental deep and give the small speaker a stronger upper mode.
+tuning = knob("Tuning", default=-22, minimum=-23, maximum=-20)
+tail = knob("Body decay", default=0.42, minimum=0.32, maximum=0.48)
+body_env = strike_env(trigger=gate, attack=0.003, decay=tail)
+head_env = strike_env(trigger=gate, attack=0.001, decay=0.16)
+impact = strike_env(trigger=gate, attack=0.001, decay=0.018)
+body = audio_sin(freq=transpose(pitch * 0.08, tuning), sync=0)
+head = audio_sin(freq=transpose(pitch * 0.08, tuning + 13), sync=0)
+noise = white_noise(level=0.5)
+thump = one_pole(signal=noise, amount=0.04)
+output(0.53 * body * body_env + 0.4 * head * head_env + 0.2 * thump * impact)

@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 enum { MUSIC_TRANCE=0, MUSIC_SEVENTIES=5, MUSIC_CHIPTUNE=6, MUSIC_BERLIN_SCHOOL=7,
-       MUSIC_AMBIENT=8, MUSIC_NOISE=14, MUSIC_POST_PUNK=24, MUSIC_SPACE_ROCK=25 };
+       MUSIC_AMBIENT=8, MUSIC_NOISE=14, MUSIC_POST_PUNK=25, MUSIC_SPACE_ROCK=26 };
 int main(void) {
  static Effects a,b;
  EffectPlan chain={.echo=1,.tremolo=1,.tremolo_beats=1,

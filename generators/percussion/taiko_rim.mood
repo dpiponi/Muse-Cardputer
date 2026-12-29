@@ -1,0 +1,8 @@
+title("Taiko rim")
+tone = knob("Tone", default=-9, minimum=-12, maximum=-7)
+ring = strike_env(trigger=gate, attack=0.001, decay=0.10)
+tap = strike_env(trigger=gate, attack=0.001, decay=0.02)
+shell = audio_sin(freq=transpose(pitch * 0.12, tone), sync=0)
+noise = white_noise(level=0.6)
+softened = one_pole(signal=noise, amount=0.16)
+output(0.25 * shell * ring + 0.27 * softened * tap)

@@ -1,7 +1,7 @@
 """Stable engine slots. The Cardputer skips retired score packages."""
 from pathlib import Path
 from importlib import import_module
-from muse.arrangement import BassCosts, VoiceWeights, APPROACHES, BASS_PARTS, rhythm_mask
+from muse.arrangement import BassCosts, PermutationRows, VoiceWeights, APPROACHES, BASS_PARTS, rhythm_mask
 
 from muse.performance import (Breakbeat, FramePattern, Groove, Metal, Swell,
                               MODES, VARIATIONS, DRUMS, HOLD, NOISE)
@@ -28,6 +28,7 @@ CATALOG = (
     ('dub', 'Dub', 80, ('version_pressure', 'digital_yard', 'orbital_drift')),
     ('psychedelic_fusion', 'Psychedelic Fusion', 120, ('glass_gecko', 'moon_pool', 'phase_probe')),
     ('baroque', 'Baroque', 110, ('counter_melody', 'baroque_motif', 'broken_chords')),
+    ('percussion', 'Percussion', 96, ('change_ringing', 'taiko_procession', 'djembe_circle')),
     ('film', 'Film scores', 84, ('dead_letter', 'far_beacon', 'tidal_clock')),
     ('minimalism', 'Minimalism', 108, ('folding_light', 'iron_dance', 'still_water')),
     ('thrash_metal', 'Thrash Metal', 165, ('iron_oath', 'pit_ritual', 'wire_fault')),
@@ -246,8 +247,56 @@ def compile_voice_leading(script, lines, prefix):
     return "0", "0"
 
 
+def compile_permutation_rows(plan, lines, prefix):
+    if not isinstance(plan, PermutationRows):
+        raise ValueError("Use permutation_rows = PermutationRows(...)")
+    rounds = tuple(range(len(plan.notes)))
+    path = [rounds]
+    visited = {rounds}
+    budget = 120_000
+
+    def close_block():
+        nonlocal budget
+        for move in plan.changes:
+            if not budget:
+                return False
+            budget -= 1
+            candidate = list(path[-1])
+            for place in move:
+                candidate[place-1], candidate[place] = candidate[place], candidate[place-1]
+            row = tuple(candidate)
+            if len(path) == plan.rows:
+                if row == rounds:
+                    return True
+            elif row not in visited:
+                path.append(row)
+                visited.add(row)
+                if close_block():
+                    return True
+                visited.remove(path.pop())
+        return False
+
+    if not close_block():
+        raise ValueError("No fallback block found. Try a different row count or more changes")
+    name = prefix + "_permutations"
+    moves = [sum(1 << (place-1) for place in move) for move in plan.changes]
+    packed = [sum(note << (3*i) for i, note in enumerate(row)) for row in path]
+    lines.append(f"static const uint32_t {name}_fallback[]={array(packed)};")
+    lines.append(f"static const PermutationPlan {name}=" + array([
+        len(plan.notes), plan.rows, plan.gap, len(moves), array(plan.notes),
+        array(moves), name + "_fallback",
+    ]) + ";")
+    return "&" + name
+
+
 def phrase(script, lines, prefix):
     p = script.performance
+    permutations = "0"
+    if hasattr(script, "permutation_rows"):
+        if (any(hasattr(script, name) for name in ("entries", "contour", "song", "figures", "counterpoint"))
+                or p.pulse_bass or p.bass_runs or p.tape or p.pad or p.hold != "none"):
+            raise ValueError("Permutation rows supply the pitches and note gates")
+        permutations = compile_permutation_rows(script.permutation_rows, lines, prefix)
     if script.score.bass_part == "octave canon" and (
             p.pulse_bass or p.bass_runs or p.tape or p.hold != "none"):
         raise ValueError("The canon needs independent, unmodified note gates")
@@ -320,7 +369,7 @@ def phrase(script, lines, prefix):
     return array([*p.tempo, array(MODES.index(m) for m in p.modes), p.bars,
                   VARIATIONS.index(p.variation), int(p.octave_lift), entries, contour, runs,
                   compile_song(script, lines, prefix), figures, duet,
-                  *compile_voice_leading(script, lines, prefix)])
+                  *compile_voice_leading(script, lines, prefix), permutations])
 
 
 def phrase_header(groups, profiles):
@@ -430,13 +479,43 @@ def drum_table(drums):
 
 
 def compile_hits(part):
+    return compile_hit_rules(part.hits)
+
+
+def compile_hit_rules(hits):
     rows = []
-    for h in part.hits:
+    for h in hits:
         mask = sum(1 << i for i in set(h.steps))
         rows.append(array([hex(mask) + "u", h.level, h.ramp, min(h.steps), h.cycle,
                            h.every, "DRUM_" + h.drum.upper(), "ROTATE_" + h.rotate.upper(),
                            "WHEN_" + h.chance.upper()]))
     return array(rows)
+
+
+def breakbeat_table(part, name, tables):
+    def hit_table(rule_name, rules):
+        if not rules:
+            return "0"
+        tables[rule_name] = f"static const DrumHit {rule_name}[]={compile_hit_rules(rules)};\n"
+        return rule_name
+
+    hits = hit_table(name + "_hits", part.hits)
+    form = "0"
+    if part.form:
+        form = name + "_form"
+        sections = []
+        phrases = {}
+        for section in part.form:
+            if section.phrases not in phrases:
+                bank = f"{name}_phrases_{len(phrases)}"
+                phrases[section.phrases] = bank
+                rows = [array([hit_table(f"{bank}_{i}", rules), len(rules)])
+                        for i, rules in enumerate(section.phrases)]
+                tables[bank] = f"static const DrumPhrase {bank}[]={array(rows)};\n"
+            sections.append(array([phrases[section.phrases], section.bars, len(section.phrases)]))
+        tables[form] = f"static const DrumSection {form}[]={array(sections)};\n"
+    return array([hits, len(part.hits), part.sweep, part.phrase_bars, part.wow,
+                  part.flutter, part.mix, form, sum(section.bars for section in part.form)])
 
 
 def dynamics_curve(value):
@@ -504,10 +583,7 @@ def playback_header(groups=None):
             for group, row in zip(groups, choices)]
     for part, name in parts.items():
         if isinstance(part, Breakbeat):
-            hits = name + "_hits"
-            tables[hits] = f"static const DrumHit {hits}[]={compile_hits(part)};\n"
-            data = array([hits, len(part.hits), part.sweep, part.phrase_bars,
-                          part.wow, part.flutter, part.mix])
+            data = breakbeat_table(part, name, tables)
         else:
             data = drum_table(part)
         tables[name] = f"static const {type(part).__name__} {name}={data};\n"

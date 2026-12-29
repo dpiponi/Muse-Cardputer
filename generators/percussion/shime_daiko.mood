@@ -1,0 +1,8 @@
+title("Shime-daiko")
+tuning = knob("Head tuning", default=2, minimum=-1, maximum=5)
+ring = strike_env(trigger=gate, attack=0.001, decay=0.055)
+tap = strike_env(trigger=gate, attack=0.001, decay=0.012)
+head = audio_sin(freq=transpose(pitch, tuning), sync=0)
+noise = white_noise(level=0.42)
+softened = one_pole(signal=noise, amount=0.21)
+output(0.34 * head * ring + 0.21 * softened * tap)

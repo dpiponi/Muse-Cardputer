@@ -41,8 +41,18 @@ typedef struct {
 } DrumHit;
 typedef struct {
     const DrumHit *hits;
+    uint8_t count;
+} DrumPhrase;
+typedef struct {
+    const DrumPhrase *phrases;
+    uint8_t bars, count;
+} DrumSection;
+typedef struct {
+    const DrumHit *hits;
     uint8_t count, sweep, phrase_bars;
     float wow, flutter, mix;
+    const DrumSection *form;
+    uint16_t form_bars;
 } Breakbeat;
 typedef struct {
     uint32_t phase_step;

@@ -2,6 +2,32 @@
 from dataclasses import dataclass
 from .constraints import Settings, compile_rules
 
+
+@dataclass(frozen=True)
+class PermutationRows:
+    """Ring each note once per row; close by applying one allowed change."""
+    notes: tuple
+    changes: tuple
+    rows: int
+    gap: int = 1
+
+    def __post_init__(self):
+        if (not isinstance(self.notes, tuple) or not 3 <= len(self.notes) <= 6
+                or not all(type(n) is int and 48 <= n <= 99 for n in self.notes)
+                or len(set(self.notes)) != len(self.notes)):
+            raise ValueError("Give 3 to 6 distinct MIDI notes in rounds order")
+        if type(self.rows) is not int or not 3 <= self.rows <= 32:
+            raise ValueError("Use 3 to 32 distinct rows per block")
+        if type(self.gap) is not int or not 0 <= self.gap <= 4:
+            raise ValueError("The gap is 0 to 4 eighth notes")
+        if (not isinstance(self.changes, tuple) or not 2 <= len(self.changes) <= 12
+                or not all(isinstance(move, tuple) and move and
+                           all(type(place) is int and 1 <= place < len(self.notes) for place in move)
+                           and all(b-a > 1 for a,b in zip(move, move[1:]))
+                           for move in self.changes)
+                or len(set(self.changes)) != len(self.changes)):
+            raise ValueError("Give distinct changes as tuples of nonoverlapping swap places, starting at 1")
+
 APPROACHES = {"melody": "FLOW", "motif": "MOTIF", "arpeggio": "ARPEGGIO"}
 BASS_PARTS = {"root": 0, "driving": 1, "chord tones": 2, "octave canon": "OCTAVE_CANON",
               "contrary answer": "CONTRARY_ANSWER", "complete triads": "COMPLETE_TRIADS"}

@@ -19,7 +19,7 @@ static void screen() {
  muse_ui::draw(d,page,{music_genre_name(genre),music_generator_name(&music),
      music_mode_name(&music),chosen.lead->name,chosen.bass->name,effectLabel(),
      (unsigned)music_bpm(&music),volume,bassLevel*10,position,(unsigned)menuCount,
-     (unsigned long)seed,blocks?percent*renderUs/blocks:0,percent*worstUs});
+     (unsigned long)seed,blocks?percent*renderUs/blocks:0,percent*worstUs,spectrum});
  d.endWrite();
 }
 void setup() {
@@ -40,15 +40,26 @@ void loop() {
 #ifdef MUSE_PATCH_BENCH
   if(Serial.available() && Serial.read()=='?') reportPatchBench();
 #endif
-  static bool helpDown=false, timingDown=false;
+  static bool helpDown=false, timingDown=false, spectrumDown=false;
+  static uint32_t lastSpectrumScreen=0;
   bool help=M5Cardputer.Keyboard.isKeyPressed('h');
   bool timing=M5Cardputer.Keyboard.isKeyPressed('t');
-  if((help && !helpDown) || (timing && !timingDown)) {
-    page=muse_ui::navigate(page,help && !helpDown?'h':'t');
+  bool analyzer=M5Cardputer.Keyboard.isKeyPressed('a');
+  if((help && !helpDown) || (timing && !timingDown) || (analyzer && !spectrumDown)) {
+    char key=help && !helpDown?'h':timing && !timingDown?'t':'a';
+    page=muse_ui::navigate(page,key);
     screen();
   }
   helpDown=help;
   timingDown=timing;
+  spectrumDown=analyzer;
+  if(page==muse_ui::Spectrum && millis()-lastSpectrumScreen>=120) {
+    lastSpectrumScreen=millis();
+    auto &d=M5Cardputer.Display;
+    d.startWrite();
+    muse_ui::drawSpectrumBars(d,spectrum);
+    d.endWrite();
+  }
   static bool down[sizeof(playerKeys)]={};
   for(unsigned i=0;playerKeys[i];i++) {
    char key=playerKeys[i];
@@ -69,6 +80,7 @@ void loop() {
  if(M5Cardputer.Speaker.isPlaying(CHANNEL)>=2) {delay(1);return;}
  uint32_t start=micros();
  renderBlock();
+ analyzeSpectrum(audio[slot]);
  uint32_t elapsed=micros()-start;
  renderUs+=elapsed;
  ++blocks;

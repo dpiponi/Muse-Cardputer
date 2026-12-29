@@ -34,6 +34,10 @@ typedef struct { uint8_t attacks, ties; } Rhythm;
 typedef struct { Rhythm busy, sparse; } RhythmPair;
 typedef struct { uint8_t count; const RhythmPair *pairs; } Duet;
 typedef struct {
+    uint8_t bells, rows, gap, change_count, notes[6], changes[12];
+    const uint32_t *fallback;
+} PermutationPlan;
+typedef struct {
     uint8_t low, high, modes[3], bars, variation, octave_lift;
     const Rhythm *entries;
     const int8_t *contour;
@@ -43,6 +47,7 @@ typedef struct {
     const Duet *duet;
     const VoiceWeights *weights;
     const BassCosts *costs;
+    const PermutationPlan *permutations;
 } Phrase;
 /* Three independently designed arrangements per genre. Their algorithms
    and harmony models are shared building blocks; masks, phrasing and bass
@@ -127,7 +132,13 @@ void music_voicing(const Music *m,int seventh,uint8_t notes[3]) {
 
 unsigned music_chord_root(const Music *m) { return roots[m->family][m->chord]+m->transpose; }
 unsigned music_bpm(const Music *m) { return m->bpm; }
-const char *music_mode_name(const Music *m) { return m->mode_label[0]?m->mode_label:mode_names[m->family]; }
+int music_uses_permutation_rows(const Music *m) {
+    return phrases[m->genre][m->generator].permutations != NULL;
+}
+const char *music_mode_name(const Music *m) {
+    if(music_uses_permutation_rows(m)) return "Permutation rows";
+    return m->mode_label[0]?m->mode_label:mode_names[m->family];
+}
 int music_is_octave_canon(const Music *m) { return arrangements[m->genre][m->generator].bass_style==OCTAVE_CANON; }
 const char *music_generator_name(const Music *m) { return arrangements[m->genre][m->generator].name; }
 /* Each choice has a separate stream so changing a palette keeps the hook. */
@@ -195,6 +206,36 @@ static int theme_target(const Music *m,const Arrangement *a,unsigned bar,unsigne
     return tonic+offset;
 }
 
+static uint32_t swap_places(uint32_t row,unsigned changes) {
+    for(unsigned at=0;changes;at+=3,changes>>=1) {
+        if(!(changes&1)) continue;
+        uint32_t difference=((row>>at)^(row>>(at+3)))&7u;
+        row^=(difference<<at)|(difference<<(at+3));
+    }
+    return row;
+}
+
+/* Count candidate changes, including rejected ones, against one shared budget. */
+static int find_permutation_block(const PermutationPlan *plan,uint32_t *path,
+                                  unsigned depth,uint32_t seed,unsigned *budget) {
+    unsigned first=tempo_random(seed^path[depth-1]^depth)%plan->change_count;
+    for(unsigned i=0;i<plan->change_count && *budget;i++) {
+        --*budget;
+        unsigned move=plan->changes[(first+i)%plan->change_count];
+        uint32_t next=swap_places(path[depth-1],move);
+        if(depth==plan->rows) {
+            if(next==path[0]) return 1;
+            continue;
+        }
+        unsigned earlier=0;
+        while(earlier<depth && path[earlier]!=next) ++earlier;
+        if(earlier<depth) continue;
+        path[depth]=next;
+        if(find_permutation_block(plan,path,depth+1,seed,budget)) return 1;
+    }
+    return 0;
+}
+
 void music_init_genre_variant(Music *m,uint32_t seed,uint8_t genre,uint8_t generator) {
     m->genre=valid_genre(genre);
     m->generator=generator<3?generator:0;
@@ -212,6 +253,13 @@ void music_init_genre_variant(Music *m,uint32_t seed,uint8_t genre,uint8_t gener
     m->tick=0;m->pitch_index=(int8_t)a->center;m->section=0;m->chord=0;
     for(unsigned i=0;i<8;i++) m->motif[i]=(int8_t)steps[motion_next(&m->motion)];
     const Phrase *phrase=&phrases[m->genre][m->generator];
+    if(phrase->permutations) {
+        const PermutationPlan *plan=phrase->permutations;
+        unsigned budget=768;
+        m->permutation_path[0]=plan->fallback[0];
+        if(!find_permutation_block(plan,m->permutation_path,1,seed,&budget))
+            memcpy(m->permutation_path,plan->fallback,plan->rows*sizeof(uint32_t));
+    }
     m->family=phrase->modes[(seed^(seed>>16))%3];
     m->layout=NULL; m->part=NULL; m->part_bar=m->part_pos=0;
     m->form=m->pulse=m->figure_form=NULL;
@@ -513,6 +561,23 @@ MusicEvent music_next(Music *m) {
     const Arrangement *a=&arrangements[m->genre][m->generator];
     const uint8_t *scale=scales[m->family];
     uint32_t tick=m->tick++, bar=tick/8; unsigned beat=tick%8;
+    const Phrase *phrase=&phrases[m->genre][m->generator];
+    if(phrase->permutations) {
+        const PermutationPlan *plan=phrase->permutations;
+        unsigned spacing=plan->bells+plan->gap;
+        unsigned row=(tick/spacing)%plan->rows, place=tick%spacing;
+        MusicEvent event={0};
+        event.tick=tick;
+        event.melody=plan->notes[0];
+        event.bass=plan->notes[plan->bells-1];
+        if(place<plan->bells) {
+            unsigned bell=(m->permutation_path[row]>>(3*place))&7u;
+            event.melody=plan->notes[bell];
+            event.bass_on=bell==plan->bells-1;
+            event.melody_on=!event.bass_on;
+        }
+        return event;
+    }
     if(beat==0 && (bar%m->chord_bars)==0) {
         if(tick) m->chord=next_chord(m,a,bar/m->chord_bars);
     }
@@ -521,7 +586,6 @@ MusicEvent music_next(Music *m) {
         if(tick && a->kind==MOTIF) m->motif[(tick/64+a->shape)%8]=(int8_t)steps[motion_next(&m->motion)];
     }
     unsigned sectionMask=m->section==0?0xff:(m->section==1?0xdb:0x99);
-    const Phrase *phrase=&phrases[m->genre][m->generator];
     if(!beat && (phrase->duet || a->bass_style==OCTAVE_CANON)) prepare_duet(m,a,phrase,bar);
     if(phrase->duet) sectionMask=0xff;
     unsigned local_bar=bar%phrase->bars;

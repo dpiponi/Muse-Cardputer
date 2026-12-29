@@ -68,6 +68,26 @@ class Kit:
                 raise ValueError("Use a .mood file for each custom hit")
 
 
+def _hit_rules(hits):
+    return (isinstance(hits, tuple) and len(hits) <= 255
+            and all(isinstance(hit, Hit) for hit in hits))
+
+
+@dataclass(frozen=True)
+class DrumSection:
+    """A named span of bars. Each visit chooses one phrase (tuple of Hit rules)."""
+    name: str
+    bars: int
+    phrases: tuple
+
+    def __post_init__(self):
+        if (not isinstance(self.name, str) or not self.name.strip()
+                or type(self.bars) is not int or not 1 <= self.bars <= 32
+                or not isinstance(self.phrases, tuple) or not 1 <= len(self.phrases) <= 16
+                or not all(_hit_rules(phrase) for phrase in self.phrases)):
+            raise ValueError("Give a name, 1..32 bars and 1..16 tuples of Hit rules")
+
+
 @dataclass(frozen=True)
 class Breakbeat:
     hits: tuple
@@ -76,13 +96,16 @@ class Breakbeat:
     wow: float = 0
     flutter: float = 0
     mix: float = .65
+    form: tuple = ()
 
     def __post_init__(self):
-        if (not isinstance(self.hits, tuple) or not 1 <= len(self.hits) <= 255
-                or not all(isinstance(h, Hit) for h in self.hits)
+        if (not _hit_rules(self.hits) or not (self.hits or self.form)
                 or not all(type(n) is int and 1 <= n <= 255 for n in (self.sweep, self.phrase_bars))
                 or not 0 <= self.mix <= 1 or not 0 <= self.wow <= .1 or not 0 <= self.flutter <= .1):
             raise ValueError("Invalid breakbeat")
+        if (not isinstance(self.form, tuple) or len(self.form) > 16
+                or not all(isinstance(section, DrumSection) for section in self.form)):
+            raise ValueError("Give up to 16 DrumSection objects in a tuple")
 
 
 @dataclass(frozen=True)

@@ -25,6 +25,8 @@ extern "C" {
 #endif
 enum { RATE=48000, BUFFER=2048, BLOCK=256, CHANNEL=0 };
 static int16_t audio[3][BUFFER];
+static uint8_t spectrum[8];
+static float spectrumReference;
 static float lead[BLOCK*2],bass[BLOCK*2], leadControls[INSTRUMENT_CONTROLS]={0},bassControls[INSTRUMENT_CONTROLS]={0};
 static Garden garden;
 static const Playback *plan;
@@ -92,6 +94,8 @@ static void resetEffects() {
  if(plan->tape) effects_tape(&effects,seed,plan->tape_min,plan->tape_max);
 }
 static void startScore(int generator) {
+ memset(spectrum,0,sizeof spectrum);
+ spectrumReference=0.f;
  if(generator>=0)music_init_genre_variant(&music,seed,genre,(uint8_t)generator);
  else music_init_genre(&music,seed,genre);
  plan=&performances[genre][music.generator];
@@ -275,6 +279,38 @@ static void renderBlock() {
 #endif
   done+=n;offset+=n;
  }
+}
+
+/* Eight Goertzel bins over a 512-sample, 4:1 decimated mono buffer.
+   This runs once per audio buffer and keeps display analysis bounded. */
+static void analyzeSpectrum(const int16_t *samples) {
+    static const float coeff[8]={1.99939764f,1.99759091f,1.99036945f,1.96157056f,
+                                 1.84775907f,1.41421356f,0.0f,-1.54327720f};
+    float levels[8];
+    // Track the loudest recent band with one shared gain. The floor
+    // keeps very quiet tails from being stretched to full height.
+    float reference=fmaxf(.055f,spectrumReference*.985f);
+    for(unsigned band=0;band<8;band++) {
+        float q1=0.f,q2=0.f;
+        const float c=coeff[band];
+        for(unsigned i=0;i<BUFFER;i+=4) {
+            float q0=(samples[i]/32768.f)+c*q1-q2;
+            q2=q1; q1=q0;
+        }
+        float power=q1*q1+q2*q2-c*q1*q2;
+        float amplitude=sqrtf(power>0.f?power:0.f)*(2.f/512.f);
+        levels[band]=sqrtf(amplitude);
+        reference=fmaxf(reference,levels[band]);
+    }
+    spectrumReference=reference;
+    const float scale=255.f/reference;
+    for(unsigned band=0;band<8;band++) {
+        unsigned target=(unsigned)fminf(255.f,levels[band]*scale);
+        unsigned current=spectrum[band];
+        if(target>current) current+=(target-current+1)/2;
+        else if(current>target) current-=(current-target+4)/5;
+        spectrum[band]=(uint8_t)current;
+    }
 }
 
 /* Common controls. Each platform supplies fresh entropy on song changes. */

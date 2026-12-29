@@ -1,0 +1,7 @@
+title("Djembe slap")
+brightness = knob("Slap", default=0.42, minimum=0.3, maximum=0.55)
+burst = strike_env(trigger=gate, attack=0.001, decay=0.05)
+noise = white_noise(level=0.6)
+low = one_pole(signal=noise, amount=0.18)
+shell = audio_sin(freq=transpose(pitch, -3), sync=0)
+output(burst * (brightness * (noise - low) + 0.14 * shell))
