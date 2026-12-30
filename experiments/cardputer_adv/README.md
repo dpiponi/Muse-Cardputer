@@ -13,7 +13,8 @@ The menu has 24 genres. Post-punk and Space rock are archived under
 for local renders. To restore a genre, move its folder back to `generators/`,
 remove its `retired.` prefix in the registry, then rebuild.
 
-Press S for a new seed with the same generator. For local WAVs with the full
+Press R for a random genre and track, or S for a new seed with the same
+generator. For local WAVs with the full
 Cardputer mix, see [Give each seed a song](../../generators/README.md#give-each-seed-a-song).
 
 Keys P and N select the previous or next genre; R starts a new variation of
@@ -95,8 +96,9 @@ and picked bass. The seed varies patch controls, mode, effects and tempo.
 IDM uses 96–128 BPM. G switches between Fault lattice (interlocking
 7, 11 and 13 step percussion), Sun print (half-time groove and slow pitch
 drift) and Pinwheel (broken kicks, ghost snares and 32nd-note rolls).
-The scores in generators/idm set the notes and bass rhythms. src/idm.h
-handles the finer timing and pitch drift on the Cardputer.
+The scores in generators/idm set the notes and bass rhythms.
+The shared drum sequencer in src/drum_sequencer.h handles subdivisions,
+section phrases and pitch drift for any score that uses Breakbeat.
 
 Film scores (72–96 BPM) uses three dedicated Moodler pairs. G switches
 between Dead Letter (cimbalom and bass clarinet), Far beacon (legato flute and strings)

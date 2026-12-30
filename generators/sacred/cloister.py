@@ -1,4 +1,4 @@
-"""Tape Garden with Choir Ah feeding the existing long loop."""
+"""Choir Ah feeds the same overlapping loops as Tape Garden."""
 from dataclasses import replace
 from generators.ambient import tape_garden as original
 from generators.sacred import CHOIR

@@ -16,10 +16,10 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.cardputer_adv import prepare_instruments, render
 from experiments.compact_c import build
+from generators.registry import note_source
 from moodler import MAX_CONTROLS, Error, compile_patch
 from muse.arrangement import Generator
 from muse.performance import Performance
-from muse.song import Song, Figures
 
 CARD = ROOT / "experiments/cardputer_adv"
 STARTER = ROOT / "examples/starter/first_song.py"
@@ -39,13 +39,12 @@ def instruments():
 def load_score(path):
     # Use a stable module name for generated C identifiers, even for "My Song.py".
     namespace = runpy.run_path(str(path), run_name="preview_score")
-    for key, expected in (("score", Generator), ("performance", Performance),
-                          ("song", Song), ("figures", Figures)):
-        if key not in namespace and key in ("song", "figures"):
-            continue
+    for key, expected in (("score", Generator), ("performance", Performance)):
         if not isinstance(namespace.get(key), expected):
             raise ValueError(f"Define {key} = {expected.__name__ if key != 'score' else 'generator'}(...)")
-    return SimpleNamespace(**namespace)
+    script = SimpleNamespace(**namespace)
+    note_source(script)
+    return script
 
 
 def preview(path, bars, outputs):

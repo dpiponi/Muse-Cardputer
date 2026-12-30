@@ -39,6 +39,6 @@ performance = Performance(
     borrow_basses=("experimental_bass_2", "film_bass_1"),
     pad=Pad("../synthwave/afterglow.mood", level=.074, voicing="seventh", bars="xxxx.xx."),
     octave_lift=False, dynamics=Swell(12, 6, .7),
-    effects=Effects(chorus=.72, echo=1, loop_seconds=(4.8, 9.4), feedback=(.52,.72),
+    effects=Effects(chorus=.72, echo=1, loop_seconds=(3.8, 6.4), feedback=(.68, .80),
                     echo_mix=.72, damping=.21, reverb=1, reverb_mix=.55),
 )

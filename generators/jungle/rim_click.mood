@@ -1,0 +1,7 @@
+title("Jungle rim")
+tone = knob("Shell Hz", default=780, minimum=640, maximum=900)
+ring = fm(freq=pitch, ratio=1, cents=0, fixed_hz=tone, mod=0, feedback=0)
+tap = strike_env(trigger=gate, attack=0.0008, decay=0.032)
+noise = white_noise(level=0.55)
+low = one_pole(signal=noise, amount=0.18)
+output(tap * (0.27 * ring + 0.41 * (noise - low)))

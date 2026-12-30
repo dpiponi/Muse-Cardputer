@@ -1,0 +1,8 @@
+title("Tape strings")
+shade = knob("Shade", default=0.08, minimum=0.055, maximum=0.11)
+drift = knob("Detune", default=0.065, minimum=0.035, maximum=0.095)
+bow = soft_saw(freq=pitch)
+second = soft_saw(freq=transpose(pitch, drift))
+warm = one_pole(signal=bow + 0.42 * second, amount=shade)
+envelope = adsr(gate=gate, attack=0.075, decay=0.38, sustain=0.76, release=0.24)
+output(0.54 * warm * envelope)

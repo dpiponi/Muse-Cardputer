@@ -16,7 +16,7 @@ score = generator(
 
 # The seed picks a key, a rhythm and a form. Each letter lasts eight bars.
 # A states the theme, B answers, L lifts it, D strips it back.
-song = Song(
+source = Song(
     keys=("A", "C", "D", "G"),
     chord_lengths=(1,),
     # Or replace the next line with a hook of your own, for example

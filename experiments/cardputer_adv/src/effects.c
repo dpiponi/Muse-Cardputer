@@ -132,7 +132,7 @@ void effects_tape(Effects *fx,uint32_t seed,uint32_t low,uint32_t high) {
  if(high>TAPE_CAPACITY) high=TAPE_CAPACITY;
  if(!low || low>high) low=high?high:1;
  fx->tape_length=high>=low?low+mix_seed(seed)%(high-low+1):1;
- fx->echo_feedback=.79f+.055f*unit(seed^0x4892u);
+ /* Keep the feedback range chosen by effects_init from the score. */
  fx->reverb_mix=.54f;
  strcpy(fx->label,"Tape+Ch+Rv");
 }

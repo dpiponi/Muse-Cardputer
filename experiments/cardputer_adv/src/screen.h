@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
-#define MUSE_VERSION "1.2.0"
+#define MUSE_VERSION "1.3.0"
 
 namespace muse_ui {
 enum Page { Player, Help, Timing, Spectrum };
@@ -56,7 +56,7 @@ void draw(Display &d, Page page, const Info &s) {
     if(page==Help) {
         const char *keys[]={"P / N","G","R","S","1 / 2","3 / 4","E","T / A"};
         const char *actions[]={"Previous / next genre","Next generator, same seed",
-            "Remix current genre","New seed, same generator",
+            "Random genre and track","New seed, same generator",
             "Volume down / up","Bass down / up","Toggle effects or noise","Render load / spectrum"};
         for(int i=0;i<8;i++) {
             text(7,29+13*i,mint,keys[i]);
@@ -100,6 +100,7 @@ void draw(Display &d, Page page, const Info &s) {
     text(6,110,mint,line);
     snprintf(line,sizeof line,"VOL %3u%%   BASS %3u%%", (s.volume*100+127)/255,s.bassPercent);
     text(6,123,ivory,line);
-    text(153,123,coral,"P / N  GENRE");
+    d.fillRoundRect(139,119,97,16,4,coral);
+    text(148,123,navy,"TRY R  RANDOM");
 }
 }

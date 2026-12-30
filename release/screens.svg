@@ -6,7 +6,7 @@
 <rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
 <rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
 <text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
-<text x='90' y='17' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.2.0</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.3.0</text>
 <rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
 <text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  HELP</text>
 <rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>
@@ -22,7 +22,8 @@
 <text x='43' y='101' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Pulse bass</text>
 <text x='6' y='117' font-family='monospace' font-size='10' textLength='72' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>FX  Ch+Ec+Rv</text>
 <text x='6' y='130' font-family='monospace' font-size='10' textLength='120' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>VOL  50%   BASS 100%</text>
-<text x='153' y='130' font-family='monospace' font-size='10' textLength='72' lengthAdjust='spacingAndGlyphs' fill='#ff5d52'>P / N  GENRE</text>
+<rect x='139' y='119' width='97' height='16' rx='4' fill='#ff5d52'/>
+<text x='148' y='130' font-family='monospace' font-size='10' textLength='78' lengthAdjust='spacingAndGlyphs' fill='#080c20'>TRY R  RANDOM</text>
 <g transform='translate(0 141)'><rect x='0' y='0' width='240' height='135' rx='0' fill='#080c20'/>
 <rect x='6' y='14' width='3' height='5' rx='0' fill='#31f6b4'/>
 <rect x='10' y='9' width='3' height='10' rx='0' fill='#31f6b4'/>
@@ -31,7 +32,7 @@
 <rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
 <rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
 <text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
-<text x='90' y='17' font-family='monospace' font-size='10' textLength='60' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.2.0</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.3.0</text>
 <rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
 <text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  BACK</text>
 <rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>
@@ -40,7 +41,7 @@
 <text x='7' y='49' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>G</text>
 <text x='56' y='49' font-family='monospace' font-size='10' textLength='150' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Next generator, same seed</text>
 <text x='7' y='62' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>R</text>
-<text x='56' y='62' font-family='monospace' font-size='10' textLength='114' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Remix current genre</text>
+<text x='56' y='62' font-family='monospace' font-size='10' textLength='132' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Random genre and track</text>
 <text x='7' y='75' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>S</text>
 <text x='56' y='75' font-family='monospace' font-size='10' textLength='144' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>New seed, same generator</text>
 <text x='7' y='88' font-family='monospace' font-size='10' textLength='30' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>1 / 2</text>
@@ -49,6 +50,6 @@
 <text x='56' y='101' font-family='monospace' font-size='10' textLength='84' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Bass down / up</text>
 <text x='7' y='114' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>E</text>
 <text x='56' y='114' font-family='monospace' font-size='10' textLength='138' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Toggle effects or noise</text>
-<text x='7' y='127' font-family='monospace' font-size='10' textLength='6' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>T</text>
-<text x='56' y='127' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Show render load</text>
+<text x='7' y='127' font-family='monospace' font-size='10' textLength='30' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>T / A</text>
+<text x='56' y='127' font-family='monospace' font-size='10' textLength='132' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Render load / spectrum</text>
 </g></svg>

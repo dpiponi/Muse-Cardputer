@@ -32,6 +32,6 @@ performance = Performance(
     voices=('goth_lead_0', 'ambient_bass_1'),
     gains=(0.52, 0.065),
     # Choose a free-running delay per seed. Equal endpoints fix the length.
-    tape=True, tape_seconds=(16, 24),
+    tape=True, tape_seconds=(6.5, 10.5), tape_feedback=(.89, .93),
     bars=32,
 )

@@ -6,7 +6,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "src/industrial.h"
-#include "src/idm.h"
+#include "src/drum_sequencer.h"
 enum { MUSIC_GOTH=27, MUSIC_TRANCE=0, MUSIC_FOLK=23,
        MUSIC_POST_PUNK=25, MUSIC_HIP_HOP=15 };
 

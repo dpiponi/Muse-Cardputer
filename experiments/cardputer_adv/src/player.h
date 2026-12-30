@@ -13,7 +13,7 @@ extern "C" {
 #include "effects.h"
 #include "playback.h"
 #include "drums.h"
-#include "idm.h"
+#include "drum_sequencer.h"
 #include "industrial.h"
 #include "film.h"
 #include "hip_hop.h"
@@ -337,6 +337,13 @@ static void playerKey(char key,uint32_t fresh) {
         }
         return;
     case 'g': startScore((music.generator+1)%3); return;
+    case 'r': {
+        unsigned choice=fresh%(3u*menuCount);
+        genre=menuGenres[choice/3];
+        seed=fresh==seed?fresh+1:fresh;
+        startScore(choice%3);
+        return;
+    }
     case 'p':
     case 'n':
         for(int i=0;i<menuCount;i++) if(menuGenres[i]==genre) {
@@ -344,8 +351,7 @@ static void playerKey(char key,uint32_t fresh) {
             break;
         }
         break;
-    case 's':
-    case 'r': break;
+    case 's': break;
     default: return;
     }
     seed=fresh==seed?fresh+1:fresh;

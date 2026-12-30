@@ -1,0 +1,8 @@
+title("Rotary organ")
+drawbar = knob("Drawbar", default=0.42, minimum=0.28, maximum=0.54)
+root = audio_sin(freq=pitch, sync=0)
+octave = audio_sin(freq=transpose(pitch, 12), sync=0)
+upper = audio_sin(freq=transpose(pitch, 19), sync=0)
+key = adsr(gate=gate, attack=0.004, decay=0.10, sustain=0.82, release=0.045)
+click = strike_env(trigger=gate, attack=0.001, decay=0.022)
+output(0.48 * key * (root + drawbar * octave + 0.23 * upper) + 0.12 * click * upper)

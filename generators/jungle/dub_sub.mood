@@ -1,0 +1,8 @@
+title("Dub sub")
+tail = knob("Tail", default=0.18, minimum=0.12, maximum=0.25)
+weight = knob("Octave", default=0.4, minimum=0.32, maximum=0.49)
+# Steady oscillator tuning. The envelope shapes the attack without a pitch sweep.
+low = fm(freq=pitch, ratio=1, cents=0, fixed_hz=0, mod=0, feedback=0)
+upper = fm(freq=pitch, ratio=2, cents=0, fixed_hz=0, mod=0, feedback=0)
+body = adsr(gate=gate, attack=0.008, decay=0.15, sustain=0.76, release=tail)
+output(0.63 * body * (low + weight * upper))

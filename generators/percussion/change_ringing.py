@@ -15,7 +15,7 @@ score = generator(
 )
 
 
-permutation_rows = PermutationRows(
+source = PermutationRows(
     notes=(77, 76, 74, 72, 71, 69),
     # Place 1 swaps the first two bells. Several pairs can swap together.
     changes=((1, 3, 5), (2, 4), (1,), (2,), (3,), (4,), (5,),

@@ -49,7 +49,7 @@ static void screen(void) {
            "  %s     %s     %u BPM\n"
            "  Lead    %s\n  Bass    %s\n  FX      %s\n\n"
            "  Volume  %u/255     Bass  %u%%     Seed  %u\n\n"
-           "  P/N  Genre          G  Generator      R  Remix\n"
+           "  P/N  Genre          G  Generator      R  Random genre and track\n"
            "  1/2  Volume       3/4  Bass           S  New seed, same generator\n"
            "    E  Toggle FX     M  Export MIDI     Q  Quit\n",
            music_genre_name(genre),music_generator_name(&music),music_mode_name(&music),
@@ -166,9 +166,10 @@ static int check(void) {
         playerKey('p',74);
         if(genre!=menuGenres[i]) return 1;
     }
-    playerKey('r',75);
+    playerKey('r',7);
+    if(genre!=menuGenres[2] || music.generator!=1 || seed!=7) return 1;
     playerKey('1',0); playerKey('3',0);
-    if(seed!=75 || volume!=120 || bassLevel!=9) return 1;
+    if(seed!=7 || volume!=120 || bassLevel!=9) return 1;
     playerKey('2',0); playerKey('4',0);
     if(volume!=128 || bassLevel!=10) return 1;
     printf("Checked %u generators and playback controls\n",count);

@@ -1,6 +1,6 @@
 #pragma once
-#include "drums.h"
 #include <math.h>
+#include "drums.h"
 
 static inline void drum_phrase_levels(const DrumHit *hits, unsigned count, float levels[3],
     uint32_t seed, uint32_t step, uint32_t bar, uint32_t pattern) {

@@ -121,9 +121,11 @@ int main(void) {
  assert(low>0 && low<1.55f*.125f*effects_process_bass(&a,.6f));
  a.enabled=0;
  assert(effects_process_bass(&a,.6f)==.6f && effects_process(&a,.2f)==.2f);
- effects_init(&a,&performances[MUSIC_AMBIENT][0].effects,42,65);effects_tape(&a,42,64000,96000);
+ const Playback *garden=&performances[MUSIC_AMBIENT][1];
+ effects_init(&a,&garden->effects,42,65);effects_tape(&a,42,garden->tape_min,garden->tape_max);
  a.mode=FX_OFF; a.reverb_enabled=0;
- assert(a.tape_length>=64000 && a.tape_length<=96000);
+ assert(a.tape_length>=26000 && a.tape_length<=42000);
+ assert(a.echo_feedback>=.89f && a.echo_feedback<=.93f);
  assert(sizeof a.echo==48000);
  unsigned period=a.tape_length*12u;
  double energy[4]={0};

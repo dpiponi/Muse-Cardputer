@@ -39,7 +39,7 @@ def entries(bar):
 
 
 # Pick a statement and a contrasting reply for the whole piece.
-figures = Figures(
+source = Figures(
     lines=(
         (0, 1, 2, 0, 3, 2, 1, -1),
         (0, 2, 1, 2, 4, 3, 1, 0),

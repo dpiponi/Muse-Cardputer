@@ -8,11 +8,14 @@ No Wi-Fi or SD card required.
 
 [Install and play](release/README.md) · [Edit a generator](generators/README.md) · [Build an instrument](moodler/README.md)
 
-Press **H** for help. Use **P / N** to browse genres, **G** to switch
-generators and **S** to try a fresh seed. Start with **1 / 2** for volume.
+Press **R** for a random genre and track, or **H** for help. Use **P / N**
+to browse genres, **G** to switch generators and **S** to try a fresh seed.
+Start with **1 / 2** for volume.
 
 The same C player also runs on [macOS](experiments/macos/README.md) and
 has an [iOS prototype](experiments/ios/README.md).
+
+Don't take the genre names too seriously! This is an experiment in what you can generate with short rules.
 
 <br clear="right">
 
@@ -68,7 +71,7 @@ patches, effects, levels and seed.
 | M | [Export MIDI for Logic Pro](experiments/macos/README.md#edit-in-logic-pro) on Mac |
 | G | Next generator with the current seed |
 | S | Fresh seed with the current generator |
-| R | Fresh seed and automatic generator selection |
+| R | Random genre and track with a fresh seed |
 | E | Toggle effects, or the interference layer in Noise |
 | 1 / 2 | Lower / raise player volume |
 | 3 / 4 | Lower / raise bass level |

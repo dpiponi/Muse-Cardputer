@@ -1,0 +1,7 @@
+title("Valve guitar")
+drive = knob("Drive", default=4.1, minimum=3.1, maximum=5.2)
+pickup = knob("Pickup", default=0.23, minimum=0.18, maximum=0.28)
+string = karplus_strong(freq=transpose(pitch, -12), gate=gate, sustain=0.27, pickup=pickup)
+amp = guitar_amp(signal=string, drive=drive, tone=0.43)
+cab = guitar_eq(signal=amp, gate=gate, mids=0.24, wah=0)
+output(cab)

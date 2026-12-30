@@ -295,6 +295,7 @@ class Performance:
     noise: str = "none"
     tape: bool = False
     tape_seconds: tuple = (16, 24)
+    tape_feedback: tuple = (.79, .845)
     pulse_bass: bool = False
     drums: str | Groove | FramePattern | Breakbeat | Metal = "none"
     kick: str = "." * 16
@@ -385,6 +386,10 @@ class Performance:
                 or not all(type(v) in (int, float) for v in self.tape_seconds)
                 or not 0.1 <= self.tape_seconds[0] <= self.tape_seconds[1] <= 24):
             raise ValueError("Use a tape length range in seconds from 0.1 to 24")
+        if (not isinstance(self.tape_feedback, tuple) or len(self.tape_feedback) != 2
+                or not all(type(v) in (int, float) for v in self.tape_feedback)
+                or not 0 <= self.tape_feedback[0] <= self.tape_feedback[1] <= .95):
+            raise ValueError("Use a tape feedback range from 0 to .95")
         if self.noise == "wash" and self.effects.echo:
             raise ValueError("Wash and echo share a delay buffer")
         if self.tape and self.effects != Effects():

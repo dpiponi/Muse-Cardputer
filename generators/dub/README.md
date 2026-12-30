@@ -21,6 +21,6 @@ Each character in throws is one eighth note. Use 8, 16 or 32 steps. An x feeds t
 
 Each ride value is a feedback target at the start of a bar. The player glides to the next target and wraps around. Use 2–16 values between zero and .98. A ride overrides the seeded feedback range. Higher damping removes more treble on each circulation.
 
-Use `loop_seconds=(5.5, 13.5)` for a free-running 4-bit tape echo instead of tempo sync. Equal endpoints fix the length. This reuses the ordinary echo buffer for up to 24 seconds. The live path stays at 48 kHz. Use either dotted timing or loop_seconds. Tape Garden's separate tape preset still handles its own swells and drone.
+Use `loop_seconds=(4.5, 8.5)` for a free-running 4-bit tape echo instead of tempo sync. Equal endpoints fix the length. This reuses the ordinary echo buffer for up to 24 seconds. The live path stays at 48 kHz. Use either dotted timing or loop_seconds. Tape Garden's separate tape preset still handles its own swells and drone.
 
 The [spring module](../../moodler/modules/spring.msl) is a short feedback line with twelve all-pass stages. It returns the wet signal alone. In tank.mood the patch removes bass from the spring input and mixes its return with the dry sound.

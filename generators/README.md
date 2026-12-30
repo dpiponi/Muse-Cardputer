@@ -36,7 +36,7 @@ python3 tools/song.py generators/baroque/counter_melody.py --seed 1110369863 -o 
    for a fixed subject. These are **targets**. Section changes, chord rules
    and cadences can still change the notes you hear.
 4. Set `forms=("ABLD",)` and listen for 32 bars. Each letter lasts eight
-   bars. For a shorter experiment, delete the entire `song = Song(...)`
+   bars. For a shorter experiment, delete the entire `source = Song(...)`
    block. The score and performance alone make a working generator.
 5. Keep the seed fixed while swapping a lead or bass from `--voices`.
    Use a fixed pair to reproduce the instruments when moving to the menu.
@@ -47,11 +47,27 @@ score in your own build, copy it into an existing genre package with a
 Python module name and replace one filename in its `CATALOG` row. Keep the
 old file if you want to switch back. Run `make check-macos` or `make cardputer`.
 
+## Choose a note source
+
+A script has a `score` for the core arrangement and a `performance` for
+tempo, instruments, drums, and effects. Add one optional `source` to
+choose how it builds phrases.
+
+| Source | Use it for |
+| --- | --- |
+| `source = Song(...)` | A theme with keys, rhythms, and named sections |
+| `source = Figures(...)` | A choice of written lines, shaped by `contour(bar, step, line)` |
+| `source = PermutationRows(...)` | Fixed pitches that appear once per row, as in Change Ringing |
+
+With no source, Muse uses the arrangement's melody, motif, or arpeggio
+approach. Existing scores can still use `song`, `figures`, or
+`permutation_rows` as the binding name.
+
 ## Arrange a song with named sections
 
 [Red Shift](darksynth/red_shift.py) uses a four-bar introduction, an
 eight-bar hook, a mirrored answer and a breakdown. To try the idea in
-the starter, put this above `song = Song(...)`.
+the starter, put this above `source = Song(...)`.
 
 ```python
 from muse.sections import Section, theme, fragment, invert, transpose, kick_only
@@ -166,9 +182,11 @@ performance = Performance(
 * `chops` spans 16 **eighths**. The first dot records a slice. Later dots
   play live, `f` replays forward, `r` reverses and `t` repeats the first third.
   Tape, chopping and echo share one buffer. Tape supplies its own chorus
-  and reverb. With `tape=True`, use `tape_seconds=(16, 24)` to pick a
-  free-running delay by seed, or `tape_seconds=(18.5, 18.5)` for a fixed
-  loop. The allowed range is 0.1 to 24 seconds.
+  and reverb. With `tape=True`, use `tape_seconds=(6.5, 10.5)` to pick a
+  free-running delay by seed, or `tape_seconds=(8, 8)` for a fixed
+  loop. The allowed range is 0.1 to 24 seconds. Set `tape_feedback=(.89, .93)`
+  to keep more of the previous pass. Tape and tape echo use feedback ranges
+  up to .95.
 * `hold="legato"` connects notes. `hold="pedal"` sustains the bass.
   `dynamics=Swell(rise=14, fall=2, floor=.48)` builds over 14 bars and
   recedes over two. Import `Swell` from `muse.performance`. For a constant

@@ -33,6 +33,6 @@ performance = Performance(
     drums=Groove(kick="x.......", snare="....x.......x..o", hats="..o...o.",
                  kick_level=.44, snare_level=.52, ghost_level=.21, soft_hat=.046, mix=.57),
     kit=Kit(snare="../psychedelic_fusion/clay.mood"),
-    effects=Effects(chorus=.76, echo=1, loop_seconds=(5.5, 13.5), echo_mix=.89,
-                    feedback=(.73, .89), damping=.19, reverb=1, reverb_mix=.61),
+    effects=Effects(chorus=.76, echo=1, loop_seconds=(4.5, 8.5), echo_mix=.89,
+                    feedback=(.83, .90), damping=.19, reverb=1, reverb_mix=.61),
 )

@@ -5,12 +5,12 @@
 Muse starts playing through the built-in speaker after boot. Use **1** to lower
 the volume. Try **P** and **N** to explore the genres. Found a generator you
 like? Press **S** to keep it and roll another seed. **G** keeps the seed and
-switches generators. **R** selects a fresh seed and lets Muse pick a generator
-within this genre. The same generator can come up again.
+switches generators. **R** picks a random genre and generator with a fresh seed.
 
 **E** toggles the selected effects or noise layer when available. **3** and
 **4** adjust bass in 10% steps. **H** opens or closes help. **T** shows a
-snapshot of average and peak render load. Press it again to go back.
+snapshot of average and peak render load. **A** opens the spectrum analyzer.
+Press the same key again to go back.
 Playback continues while you read. Settings last until restart.
 
 ## Installing

@@ -2,6 +2,7 @@
 from pathlib import Path
 from importlib import import_module
 from muse.arrangement import BassCosts, PermutationRows, VoiceWeights, APPROACHES, BASS_PARTS, rhythm_mask
+from muse.song import Figures, KEYS, Song
 
 from muse.performance import (Breakbeat, FramePattern, Groove, Metal, Swell,
                               MODES, VARIATIONS, DRUMS, HOLD, NOISE)
@@ -37,6 +38,8 @@ CATALOG = (
     ('retired.post_punk', 'Post-punk', 130, ('angular_line', 'bass_hook', 'sharp_sequence')),
     ('retired.space_rock', 'Space rock', 96, ('drifting_line', 'orbit_motif', 'space_pulse')),
     ('retired.goth', 'Goth', 112, ('dark_drive', 'shadow_melody', 'goth_sequence')),
+    ('prog_rock', 'Prog Rock', 112, ('seventh_gear', 'glass_atlas', 'rotary_engine')),
+    ('jungle', 'Jungle', 168, ('black_canopy', 'night_thermals', 'sound_system')),
 )
 GENRES = tuple((package, files) for package, _, _, files in CATALOG)
 PROFILES = tuple((label, bpm) for _, label, bpm, _ in CATALOG)
@@ -160,17 +163,31 @@ def compile_forms(song, lines, prefix):
     return [prefix + "_parts", len(forms), prefix + "_forms"]
 
 
-def compile_song(script, lines, prefix):
-    song = getattr(script, "song", None)
-    if song is None:
-        return "0"
+def note_source(script):
+    """Resolve the score's source, including the original script spellings."""
+    bindings = (("source", (Song, Figures, PermutationRows)),
+                ("song", (Song,)), ("figures", (Figures,)),
+                ("permutation_rows", (PermutationRows,)))
+    declared = [(name, types) for name, types in bindings if hasattr(script, name)]
+    if not declared:
+        return None
+    if len(declared) > 1:
+        raise ValueError("Choose one note source. Found " +
+                         ", ".join(name for name, _ in declared))
+    name, types = declared[0]
+    value = getattr(script, name)
+    if not isinstance(value, types):
+        raise ValueError(f"Use {name} with " + ", ".join(t.__name__ for t in types))
+    return value
+
+
+def compile_song(song, script, lines, prefix):
     if bool(song.pulses) != script.performance.pulse_bass:
         raise ValueError("Use pulse_bass exactly when supplying pulses")
     if hasattr(script, "contour") or hasattr(script, "entries"):
         raise ValueError("Song supplies its own contour and entries")
     if any(script.score.chord_goals[1:]) and set(song.chord_lengths) != {script.score.chord_every}:
         raise ValueError("Variable chord lengths require an open progression")
-    from muse.song import KEYS
     first, routes = song.theme.routes()
     fields = [first, array(map(array, routes))]
     for kind, values, c_type in (
@@ -189,12 +206,10 @@ def compile_song(script, lines, prefix):
     return "&" + prefix + "_song"
 
 
-def compile_figures(script, lines, prefix):
+def compile_figures(book, script, lines, prefix):
     """Compile the written contour once per line, sharing identical bars."""
-    from muse.song import KEYS
-    book = script.figures
-    if hasattr(script, "song") or not hasattr(script, "contour"):
-        raise ValueError("Figures needs a contour and replaces Song")
+    if not hasattr(script, "contour"):
+        raise ValueError("Figures needs a contour(bar, step, line)")
     bars, sequence = {}, []
     for line in book.lines:
         for bar in range(script.performance.bars):
@@ -291,31 +306,36 @@ def compile_permutation_rows(plan, lines, prefix):
 
 def phrase(script, lines, prefix):
     p = script.performance
+    source = note_source(script)
+    song = source if isinstance(source, Song) else None
+    book = source if isinstance(source, Figures) else None
     permutations = "0"
-    if hasattr(script, "permutation_rows"):
-        if (any(hasattr(script, name) for name in ("entries", "contour", "song", "figures", "counterpoint"))
+    has_permutations = isinstance(source, PermutationRows)
+    if has_permutations:
+        if (any(hasattr(script, name) for name in ("entries", "contour", "counterpoint"))
                 or p.pulse_bass or p.bass_runs or p.tape or p.pad or p.hold != "none"):
             raise ValueError("Permutation rows supply the pitches and note gates")
-        permutations = compile_permutation_rows(script.permutation_rows, lines, prefix)
+        permutations = compile_permutation_rows(source, lines, prefix)
     if script.score.bass_part == "octave canon" and (
             p.pulse_bass or p.bass_runs or p.tape or p.hold != "none"):
         raise ValueError("The canon needs independent, unmodified note gates")
     if script.score.bass_part in ("contrary answer", "complete triads"):
         score = script.score
-        if (any(hasattr(script, name) for name in ("entries", "figures", "counterpoint", "contour"))
+        if (book is not None or has_permutations
+                or any(hasattr(script, name) for name in ("entries", "counterpoint", "contour"))
                 or p.pulse_bass or p.bass_runs or p.tape or p.hold != "none"):
             raise ValueError("Solved bass needs independent gates and an unmodified subject")
         if score.bass_part == "complete triads":
-            if (score.approach != "arpeggio" or hasattr(script, "song")
+            if (score.approach != "arpeggio" or song is not None
                     or score.lead != "xxxxxxxx" or score.lead_variation != score.lead
                     or score.bass != "x.x.x.x." or score.bass_variation != score.bass
                     or score.settings.repeats or score.settings.leap > 11):
                 raise ValueError("Complete triads need two distinct arpeggio notes per bass note")
-        elif score.approach != "motif" or not hasattr(script, "song"):
+        elif score.approach != "motif" or song is None:
             raise ValueError("A contrary answer needs a motif and a Song subject")
     duet = "0"
     if hasattr(script, "counterpoint"):
-        if (any(hasattr(script, name) for name in ("entries", "song", "figures")) or
+        if (source is not None or hasattr(script, "entries") or
                 p.pulse_bass or p.bass_runs or p.tape or p.hold != "none"):
             raise ValueError("Counterpoint supplies both voices' rhythms and ties")
         duet = prefix + "_duet"
@@ -337,7 +357,7 @@ def phrase(script, lines, prefix):
             if "-" in line:
                 if p.hold != "none" or p.tape or script.score.bass_part == "octave canon":
                     raise ValueError("Written ties need independent lead gates")
-                masks = (script.figures.rhythms if hasattr(script, "figures") else
+                masks = (book.rhythms if book is not None else
                          (script.score.lead, script.score.lead_variation))
                 for i in range(7):
                     if line[i:i+2] == "x-" and any(mask[i] != "x" for mask in masks):
@@ -346,8 +366,8 @@ def phrase(script, lines, prefix):
             rhythms.append(array([rhythm_mask(line), ties]))
         lines.append(f"static const Rhythm {entries}[]={array(rhythms)};")
     figures = "0"
-    if hasattr(script, "figures"):
-        figures = compile_figures(script, lines, prefix)
+    if book is not None:
+        figures = compile_figures(book, script, lines, prefix)
     elif hasattr(script, "contour"):
         contour = prefix + "_notes"
         notes = []
@@ -368,7 +388,7 @@ def phrase(script, lines, prefix):
         lines.append(f"static const uint8_t {runs}[][8]={array(map(array, rows))};")
     return array([*p.tempo, array(MODES.index(m) for m in p.modes), p.bars,
                   VARIATIONS.index(p.variation), int(p.octave_lift), entries, contour, runs,
-                  compile_song(script, lines, prefix), figures, duet,
+                  compile_song(song, script, lines, prefix) if song is not None else "0", figures, duet,
                   *compile_voice_leading(script, lines, prefix), permutations])
 
 
@@ -536,9 +556,10 @@ def playback(script, choice, parts=None):
     route = ("lead", "bass", "drums", "master").index(fx.route)
     ride = "(const float[])"+array(fx.ride) if fx.ride else "0"
     loop = [round(t * 4000) for t in (fx.loop_seconds or (0, 0))]
+    feedback = p.tape_feedback if p.tape else fx.feedback
     effects = array([fx.chorus, fx.phaser, fx.echo, fx.reverb, fx.tremolo,
                      fx.saturation, fx.dotted, fx.tremolo_beats, int(fx.bass_drive),
-                     int(fx.slow_sweep), fx.echo_mix, fx.reverb_mix, route, order, *fx.feedback, fx.mix,
+                     int(fx.slow_sweep), fx.echo_mix, fx.reverb_mix, route, order, *feedback, fx.mix,
                      repeated_mask(fx.throws or "xxxxxxxx"), ride, len(fx.ride), fx.damping, *loop])
     hits = [0, 0, 0]
     if isinstance(p.drums, Metal):

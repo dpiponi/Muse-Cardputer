@@ -10,7 +10,7 @@ patches, effects, levels and seed.
 | P / N | Previous / next genre |
 | G | Next generator with the current seed |
 | S | Fresh seed with the current generator |
-| R | Fresh seed and automatic generator selection |
+| R | Random genre and track with a fresh seed |
 | E | Toggle effects, or the interference layer in Noise |
 | 1 / 2 | Lower / raise player volume |
 | 3 / 4 | Lower / raise bass level |
