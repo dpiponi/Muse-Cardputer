@@ -1,0 +1,8 @@
+title("Paper reed")
+edge = knob("Edge", default=0.21, minimum=0.14, maximum=0.30)
+rate = knob("Vibrato Hz", default=4.1, minimum=3.3, maximum=4.8)
+motion = lfo_sin(rate=rate, sync=0)
+body = mod_sin(pitch=pitch, offset=0.0017 * motion, sync=0)
+reed = mod_sin(pitch=transpose(pitch, 19.02), offset=0.0017 * motion, sync=0)
+shape = adsr(gate=gate, attack=0.025, decay=0.19, sustain=0.73, release=0.14)
+output(shape * (0.63 * body + edge * reed))

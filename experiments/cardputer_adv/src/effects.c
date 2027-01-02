@@ -56,6 +56,8 @@ void effects_init(Effects *fx,const EffectPlan *plan,uint32_t seed,unsigned bpm)
  }
  if(plan->echo_mix) fx->echo_mix=plan->echo_mix;
  if(plan->reverb_mix) fx->reverb_mix=plan->reverb_mix;
+ fx->reverb_decay_a=plan->reverb_decay?plan->reverb_decay:.74f;
+ fx->reverb_decay_b=plan->reverb_decay?plan->reverb_decay+.03f:.77f;
  if(fx->order[0]) {
   for(unsigned i=0;i<6 && fx->order[i];i++) {
    switch(fx->order[i]) {
@@ -79,6 +81,22 @@ void effects_init(Effects *fx,const EffectPlan *plan,uint32_t seed,unsigned bpm)
 /* One target per bar, with a continuous ramp over its eight eighths. */
 void effects_tick(Effects *fx,const EffectPlan *p,unsigned tick,unsigned frames) {
  fx->send=(p->throws & (1u<<(tick%32)))?1.f:0.f;
+ if(p->bend_every) {
+  // Move the tap out and back over the last two beats of the phrase.
+  unsigned period=8u*p->bend_every;
+  unsigned phase=tick%period;
+  fx->bend_active=phase>=period-4;
+  if(fx->bend_active) {
+   static const float shape[]={0.f,.5f,1.f,.5f,0.f};
+   unsigned point=phase-(period-4);
+   float base=fx->delay_frames;
+   float target=base*(1.f+p->bend_amount);
+   if(target>ECHO_BUFFER) target=ECHO_BUFFER;
+   fx->bend_delay=base+(target-base)*shape[point];
+   fx->bend_step=(target-base)*(shape[point+1]-shape[point])/frames;
+   fx->bend_pos=0;
+  }
+ }
  if(!p->ride_count) return;
  unsigned bar=(tick/8)%p->ride_count;
  float start=p->ride[bar], end=p->ride[(bar+1)%p->ride_count];
@@ -241,7 +259,19 @@ static inline float echo(Effects *fx,float result) {
  if(fx->echo_enabled) {
   fx->echo_feedback+=fx->feedback_step;
   if(fx->tape_length) return tape_loop(fx,result);
-  float echo=unpack(fx->echo[fx->echo_read]);
+  float echo;
+  if(fx->bend_active) {
+   // A moving tap bends the signal already in the feedback loop.
+   float delay=fx->bend_delay+fx->bend_step*fx->bend_pos++;
+   if(delay>ECHO_BUFFER) delay=ECHO_BUFFER;
+   unsigned whole=(unsigned)delay;
+   float fraction=delay-whole;
+   unsigned newer=fx->echo_write+ECHO_BUFFER-whole;
+   if(newer>=ECHO_BUFFER) newer-=ECHO_BUFFER;
+   unsigned older=newer?newer-1:ECHO_BUFFER-1;
+   echo=unpack(fx->echo[newer]);
+   echo+=fraction*(unpack(fx->echo[older])-echo);
+  } else echo=unpack(fx->echo[fx->echo_read]);
   fx->echo[fx->echo_write]=pack(fx->send*result+darken(fx,echo)*fx->echo_feedback);
   if(++fx->echo_read==ECHO_BUFFER)fx->echo_read=0;
   if(++fx->echo_write==ECHO_BUFFER)fx->echo_write=0;
@@ -256,8 +286,8 @@ static inline float reverb(Effects *fx,float source) {
   float b=unpack(fx->reverb_b[fx->reverb_pos_b]);
   fx->damp_a=0.65f*fx->damp_a+0.35f*a;
   fx->damp_b=0.65f*fx->damp_b+0.35f*b;
-  fx->reverb_a[fx->reverb_pos_a]=pack(source*0.35f+0.74f*fx->damp_a);
-  fx->reverb_b[fx->reverb_pos_b]=pack(source*0.35f+0.77f*fx->damp_b);
+  fx->reverb_a[fx->reverb_pos_a]=pack(source*0.35f+fx->reverb_decay_a*fx->damp_a);
+  fx->reverb_b[fx->reverb_pos_b]=pack(source*0.35f+fx->reverb_decay_b*fx->damp_b);
   if(++fx->reverb_pos_a==REVERB_A)fx->reverb_pos_a=0;
   if(++fx->reverb_pos_b==REVERB_B)fx->reverb_pos_b=0;
   float mixed=(a+b)*0.5f, previous=unpack(fx->reverb_ap[fx->reverb_pos_ap]);

@@ -6,11 +6,11 @@
 <rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
 <rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
 <text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
-<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.3.0</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.4.0</text>
 <rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
 <text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  HELP</text>
 <rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>
-<text x='6' y='36' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>01/24  Synthwave</text>
+<text x='6' y='36' font-family='monospace' font-size='10' textLength='96' lengthAdjust='spacingAndGlyphs' fill='#31f6b4'>02/32  Synthwave</text>
 <text x='190' y='36' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>108 BPM</text>
 <text x='6' y='56' font-family='monospace' font-size='20' textLength='132' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>Retro motif</text>
 <text x='6' y='70' font-family='monospace' font-size='10' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#acbade'>D Dorian</text>
@@ -32,7 +32,7 @@
 <rect x='22' y='13' width='3' height='6' rx='0' fill='#31f6b4'/>
 <rect x='26' y='8' width='3' height='11' rx='0' fill='#31f6b4'/>
 <text x='34' y='18' font-family='monospace' font-size='20' textLength='48' lengthAdjust='spacingAndGlyphs' fill='#fff2cd'>MUSE</text>
-<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.3.0</text>
+<text x='90' y='17' font-family='monospace' font-size='10' textLength='36' lengthAdjust='spacingAndGlyphs' fill='#acbade'>v1.4.0</text>
 <rect x='176' y='3' width='59' height='17' rx='4' fill='#ff5d52'/>
 <text x='184' y='15' font-family='monospace' font-size='10' textLength='42' lengthAdjust='spacingAndGlyphs' fill='#080c20'>H  BACK</text>
 <rect x='0' y='23' width='240' height='1' rx='0' fill='#101c41'/>

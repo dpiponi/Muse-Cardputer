@@ -1,0 +1,7 @@
+title("Dark strings")
+colour = knob("Tone", default=0.052, minimum=0.038, maximum=0.071)
+detune = knob("Detune", default=0.074, minimum=0.041, maximum=0.10)
+wave = soft_saw(freq=transpose(pitch, detune))
+body = one_pole(signal=wave, amount=colour)
+shape = adsr(gate=gate, attack=0.39, decay=0.68, sustain=0.84, release=0.63)
+output(shape * body)

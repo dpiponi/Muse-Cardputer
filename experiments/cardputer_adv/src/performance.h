@@ -12,6 +12,9 @@ typedef struct {
     uint8_t ride_count;
     float damping;
     uint32_t loop_min, loop_max;
+    float bend_amount;
+    uint8_t bend_every;
+    float reverb_decay;
 } EffectPlan;
 
 typedef struct {

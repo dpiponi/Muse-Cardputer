@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
-#define MUSE_VERSION "1.3.0"
+#define MUSE_VERSION "1.4.0"
 
 namespace muse_ui {
 enum Page { Player, Help, Timing, Spectrum };

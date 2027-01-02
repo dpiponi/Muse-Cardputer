@@ -44,7 +44,7 @@ int main(int argc,char **argv) {
     if(argc==2) {
         d.svg=fopen(argv[1],"w"); assert(d.svg);
         fprintf(d.svg,"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 276' width='720' height='828'>");
-        Info demo={"Synthwave","Retro motif","D Dorian","FM Electric Piano","Pulse bass","Ch+Ec+Rv",108,128,100,1,24,2,0,0};
+        Info demo={"Synthwave","Retro motif","D Dorian","FM Electric Piano","Pulse bass","Ch+Ec+Rv",108,128,100,2,32,2,0,0};
         draw(d,Player,demo);
         fprintf(d.svg,"<g transform='translate(0 141)'>");
         draw(d,Help,demo);

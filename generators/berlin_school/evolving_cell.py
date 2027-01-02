@@ -1,7 +1,7 @@
 """Independent five- and seven-attack accents meet a rotating theme."""
 from muse.song import Song, Theme
 from muse.sections import Section, theme, Melody, fragment, reverse
-from muse.performance import Effects, Performance, Pad
+from muse.performance import EchoBend, Effects, Performance, Pad
 from muse.arrangement import euclidean, generator
 from muse.constraints import at, resolve_to
 
@@ -52,5 +52,6 @@ performance = Performance(
     octave_lift=False,
     # Gradually flood the gaps with repeats, then clear them for the next turn.
     effects=Effects(phaser=.76, slow_sweep=True, echo=1, dotted=1, echo_mix=.51,
-                    damping=.53, ride=(.27, .36, .43, .56, .68, .79, .58, .28)),
+                    damping=.53, ride=(.27, .36, .43, .56, .68, .79, .58, .28),
+                    bend=EchoBend(amount=-.16, every=8)),
 )

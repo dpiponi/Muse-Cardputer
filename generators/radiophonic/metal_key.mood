@@ -1,0 +1,8 @@
+title("Metal key")
+hardness = knob("Strike", default=1.3, minimum=0.85, maximum=1.65)
+ring = knob("Ring seconds", default=0.36, minimum=0.24, maximum=0.47)
+strike = strike_env(trigger=gate, attack=0.001, decay=0.075)
+tail = strike_env(trigger=gate, attack=0.002, decay=ring)
+partial = fm(freq=pitch, ratio=2.63, cents=0, fixed_hz=0, mod=0, feedback=0)
+key = fm(freq=pitch, ratio=1, cents=0, fixed_hz=0, mod=partial * strike * hardness, feedback=0)
+output(0.59 * key * tail)

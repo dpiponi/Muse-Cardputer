@@ -1,5 +1,5 @@
 """Two sequencers swap the fast and slow lines every bar."""
-from muse.performance import Effects, Performance, Swell
+from muse.performance import EchoBend, Effects, Performance, Swell
 from muse.arrangement import Counterpoint, generator
 from muse.constraints import at, prefer, resolve_to
 
@@ -39,5 +39,6 @@ performance = Performance(
     borrow_leads=("berlin_school_lead_1",), borrow_basses=("synthwave_bass_2",),
     dynamics=Swell(10, 5, .74), octave_lift=False,
     effects=Effects(echo=.94, dotted=.62, echo_mix=.46, feedback=(.39, .63),
-                    phaser=.61, reverb=.5, damping=.42),
+                    phaser=.61, reverb=.5, damping=.42,
+                    bend=EchoBend(amount=.20, every=12)),
 )

@@ -48,6 +48,11 @@ void loop() {
   if((help && !helpDown) || (timing && !timingDown) || (analyzer && !spectrumDown)) {
     char key=help && !helpDown?'h':timing && !timingDown?'t':'a';
     page=muse_ui::navigate(page,key);
+    if(page==muse_ui::Spectrum) {
+      memset(spectrum,0,sizeof spectrum);
+      spectrumReference=0.f;
+      lastSpectrumScreen=millis();
+    }
     screen();
   }
   helpDown=help;
@@ -80,7 +85,7 @@ void loop() {
  if(M5Cardputer.Speaker.isPlaying(CHANNEL)>=2) {delay(1);return;}
  uint32_t start=micros();
  renderBlock();
- analyzeSpectrum(audio[slot]);
+ if(page==muse_ui::Spectrum) analyzeSpectrum(audio[slot]);
  uint32_t elapsed=micros()-start;
  renderUs+=elapsed;
  ++blocks;

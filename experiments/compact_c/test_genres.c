@@ -45,6 +45,23 @@ static void check_ringing(void) {
 
 int main(void) {
  check_ringing();
+ for(unsigned variant=0;variant<3;variant++) {
+  unsigned leaps=0;
+  unsigned palette=variant==1?0x295u:0x4a9u; /* Major or minor pentatonic. */
+  for(unsigned seed=0;seed<32;seed++) {
+   Music m;
+   music_init_genre_variant(&m,seed,MUSIC_WEIGHTLESS,variant);
+   unsigned tonic=music_chord_root(&m)%12, previous=0;
+   for(unsigned tick=0;tick<256;tick++) {
+    MusicEvent event=music_next(&m);
+    if(!event.melody_on) continue;
+    assert(palette & (1u<<((event.melody+12-tonic)%12)));
+    if(previous && (event.melody>=previous+10 || previous>=event.melody+10)) ++leaps;
+    previous=event.melody;
+   }
+  }
+  assert(leaps>0);
+ }
  for(unsigned g=0;g<MUSIC_GENRE_COUNT;g++) {
   Music a,b,c;music_init_genre(&a,17,g);music_init_genre(&b,17,g);music_init_genre(&c,18,g);
   unsigned diff=0,active=0,chords=0;assert(strlen(music_genre_name(g))>0);

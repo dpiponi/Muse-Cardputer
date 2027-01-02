@@ -1,10 +1,10 @@
 Muse Music Box
-1.3.0
+1.4.0
 M5Stack Cardputer ADV
 
 Turn your Cardputer ADV into a pocket music generator. Muse composes and synthesizes music live on the device. No Wi-Fi, microSD card or computer needed after installation.
 
-Explore 27 genres and 81 generators, including Jungle, Prog Rock and Percussion. Try Change Ringing for six bells, Tape Garden for overlapping loops or Cathedral for two synthetic singers. Instruments and effects vary with the seed.
+Explore 32 genres and 96 generators, including Space Rock, Radiophonic, Space Disco, Synth Prog and Weightless. Try Change Ringing for six bells, Tape Garden for overlapping loops or Laser Parade for octave bass and laser zaps. Instruments and effects vary with the seed.
 
 Playback starts automatically. Press H for help.
 P / N  Previous or next genre

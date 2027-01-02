@@ -1,0 +1,8 @@
+title("Sliding sub")
+depth = knob("Slide", default=0.076, minimum=0.049, maximum=0.116)
+length = knob("Glide seconds", default=0.14, minimum=0.096, maximum=0.20)
+fall = strike_env(trigger=gate, attack=0.001, decay=length)
+low = mod_sin(pitch=pitch, offset=depth * fall, sync=0)
+harmonic = mod_sin(pitch=transpose(pitch, 12), offset=depth * fall, sync=0)
+body = adsr(gate=gate, attack=0.012, decay=0.23, sustain=0.76, release=0.23)
+output(body * (0.73 * low + 0.24 * harmonic))

@@ -91,6 +91,10 @@ chooses a sequence and repeats it. Each section resets the hook position.
 The chord progression and eight-bar cadence clock keep going. Reusing
 a section shares its settings. It does not replay recorded audio.
 
+Use `lead_pitch_classes=(0, 3, 5, 7, 10)` on a Song to keep the lead in
+minor pentatonic. The numbers are semitone offsets from the song's tonic.
+On strong beats the player prefers pitches shared with the current chord.
+
 * `theme` refers to the hook produced by this song's Theme or WrittenTheme.
   `fragment(theme, 3)` loops its first three positions. `reverse(theme)`
   reverses note order. `invert(theme, pivot=2)` reflects degrees around 2.
@@ -179,6 +183,12 @@ performance = Performance(
 * Effect probabilities range from 0 to 1. The seed makes each choice once
   per performance. Choose chorus or phaser. `echo_mix` and `reverb_mix`
   override seeded levels when positive.
+  `reverb_decay=.90` extends the reverb tail using the same buffer.
+  Import `EchoBend` from `muse.performance` and set
+  `bend=EchoBend(amount=-.16, every=8)` to shorten a tempo-synced delay by
+  16% over the penultimate beat of every eighth bar, then glide back over
+  the last beat. Shortening bends the echoes up. A positive amount
+  lengthens the delay and bends them down first.
 * `chops` spans 16 **eighths**. The first dot records a slice. Later dots
   play live, `f` replays forward, `r` reverses and `t` repeats the first third.
   Tape, chopping and echo share one buffer. Tape supplies its own chorus

@@ -1,0 +1,7 @@
+title("Ice strings")
+shade = knob("Shade", default=0.092, minimum=0.069, maximum=0.118)
+drift = knob("Detune", default=0.079, minimum=0.045, maximum=0.13)
+oscillator = soft_saw(freq=transpose(pitch, drift))
+colour = one_pole(signal=oscillator, amount=shade)
+bloom = adsr(gate=gate, attack=0.10, decay=0.32, sustain=0.86, release=0.51)
+output(colour * bloom)

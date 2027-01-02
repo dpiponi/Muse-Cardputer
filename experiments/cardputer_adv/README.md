@@ -8,7 +8,8 @@ then run `python3 experiments/cardputer_adv/prepare_instruments.py`, and run
 `pio run` in this directory. PlatformIO installs the pinned M5 libraries listed in `platformio.ini`. To
 upload, connect the Cardputer and run `pio run -t upload` from this directory;
 if multiple devices are connected, pass `--upload-port` with the correct port.
-The menu has 24 genres. Post-punk and Space rock are archived under
+The menu includes three new Space Rock scores in `generators/space_rock/`.
+The original Space Rock scores, Post-punk, and Goth are archived under
 `generators/retired/`. Their engine slots and shared patches remain available
 for local renders. To restore a genre, move its folder back to `generators/`,
 remove its `retired.` prefix in the registry, then rebuild.

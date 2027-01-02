@@ -131,6 +131,19 @@ class Metal:
 
 
 @dataclass(frozen=True)
+class EchoBend:
+    """Change the delay by a signed fraction for a beat, then glide back."""
+    amount: float
+    every: int = 8
+
+    def __post_init__(self):
+        if type(self.amount) not in (int, float) or not -.45 <= self.amount <= .45 or not self.amount:
+            raise ValueError("Use a nonzero echo bend from -.45 to .45")
+        if type(self.every) is not int or not 2 <= self.every <= 64:
+            raise ValueError("Space echo bends 2 to 64 bars apart")
+
+
+@dataclass(frozen=True)
 class Effects:
     chorus: float = 0
     phaser: float = 0
@@ -153,6 +166,8 @@ class Effects:
     ride: tuple = ()
     damping: float = 0
     loop_seconds: tuple = ()
+    bend: EchoBend | None = None
+    reverb_decay: float = 0
 
     def __post_init__(self):
         if not isinstance(self.throws, str) or not isinstance(self.ride, tuple) or not isinstance(self.loop_seconds, tuple):
@@ -168,6 +183,12 @@ class Effects:
             raise ValueError("Use .1–24 seconds for a free-running loop without dotted timing")
         if (self.throws or self.ride or self.damping or self.loop_seconds) and not self.echo:
             raise ValueError("Delay automation needs echo")
+        if self.bend is not None and (not isinstance(self.bend, EchoBend)
+                                      or not self.echo or self.loop_seconds):
+            raise ValueError("Use EchoBend with a tempo-synced echo")
+        if (type(self.reverb_decay) not in (int, float) or not 0 <= self.reverb_decay <= .90
+                or (self.reverb_decay and not self.reverb)):
+            raise ValueError("Use reverb_decay up to .90 with reverb")
         if self.route not in ("lead", "bass", "drums", "master"):
             raise ValueError("Route effects to lead, bass, drums or master")
         if self.route != "lead" and self.bass_drive:
@@ -187,7 +208,7 @@ class Effects:
 
     def _validate_levels(self):
         for key, value in vars(self).items():
-            if key in ("order", "route", "feedback", "patch", "throws", "ride", "loop_seconds"):
+            if key in ("order", "route", "feedback", "patch", "throws", "ride", "loop_seconds", "bend"):
                 continue
             if key == "tremolo_beats":
                 if type(value) is not int or not 1 <= value <= 255:

@@ -29,7 +29,11 @@ typedef struct {
  float saturation_drive, saturation_mix;
  float lead_drive, lead_trim, bass_drive, bass_trim;
  float echo_feedback, echo_mix, reverb_mix;
+ float reverb_decay_a, reverb_decay_b;
  float send, damping, filtered, feedback_step;
+ float bend_delay, bend_step;
+ unsigned bend_pos;
+ uint8_t bend_active;
  char label[24];
  uint8_t order[7];
  float (*custom)(float);

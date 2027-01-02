@@ -63,11 +63,17 @@ class Song:
     rhythms: tuple
     forms: tuple
     pulses: tuple = ()
+    lead_pitch_classes: tuple = ()
 
     def __post_init__(self):
         if not isinstance(self.theme, (Theme, WrittenTheme)):
             raise ValueError("Use Theme(...) or WrittenTheme((...)) for the song subject")
         self.theme.routes()
+        if (not isinstance(self.lead_pitch_classes, tuple)
+                or any(type(note) is not int or not 0 <= note < 12
+                       for note in self.lead_pitch_classes)
+                or len(set(self.lead_pitch_classes)) != len(self.lead_pitch_classes)):
+            raise ValueError("Give distinct lead pitch classes as semitone offsets from the tonic")
         for choices in (self.keys, self.chord_lengths, self.rhythms, self.forms):
             if not 1 <= len(choices) <= 32:
                 raise ValueError("Give each song setting 1 to 32 choices")

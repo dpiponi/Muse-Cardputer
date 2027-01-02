@@ -10,6 +10,20 @@ enum { MUSIC_TRANCE=0, MUSIC_SEVENTIES=5, MUSIC_CHIPTUNE=6, MUSIC_BERLIN_SCHOOL=
        MUSIC_AMBIENT=8, MUSIC_NOISE=14, MUSIC_POST_PUNK=25, MUSIC_SPACE_ROCK=26 };
 int main(void) {
  static Effects a,b;
+ EffectPlan bend={.echo=1,.echo_mix=1,.tremolo_beats=2,.bend_amount=.20f,.bend_every=2};
+ effects_init(&a,&bend,42,120);
+ effects_tick(&a,&bend,11,12000);
+ assert(!a.bend_active);
+ effects_tick(&a,&bend,12,12000);
+ assert(a.bend_active && a.bend_delay==12000);
+ /* At a half-sample offset, interpolate between the two stored samples. */
+ a.bend_pos=5;
+ a.echo[ECHO_BUFFER-12000]=16384;
+ assert(fabsf(effects_process(&a,0)-.25f)<.001f);
+ effects_tick(&a,&bend,14,12000);
+ assert(a.bend_active && fabsf(a.bend_delay-14400)<.01f && a.bend_step<0.f);
+ effects_tick(&a,&bend,16,12000);
+ assert(!a.bend_active);
  EffectPlan chain={.echo=1,.tremolo=1,.tremolo_beats=1,
                    .order={STAGE_ECHO,STAGE_TREMOLO},.feedback_low=.5f,.feedback_high=.6f};
  effects_init(&a,&chain,42,120);

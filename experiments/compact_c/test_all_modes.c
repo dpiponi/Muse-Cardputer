@@ -55,7 +55,8 @@ int main(void) {
     MusicEvent e=music_next(&m); unsigned note=(e.melody-m.transpose)%12;
     if(music_uses_permutation_rows(&m)) continue;
     assert(scales[m.family] & (1u<<note));
-    if(t%8==0 || t%8==4) assert(chords[m.family][e.chord] & (1u<<note));
+    if((t%8==0 || t%8==4) && !e.lead_tie)
+     assert(chords[m.family][e.chord] & (1u<<note));
     if(genre==MUSIC_BAROQUE && generator==2)
      assert(chords[m.family][e.chord] & (1u<<note));
     if(genre==MUSIC_POST_PUNK && generator==1) {

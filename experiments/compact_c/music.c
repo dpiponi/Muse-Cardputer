@@ -11,6 +11,7 @@ typedef struct {
     uint8_t pulse_count; const char *const *pulses;
     const SongSection *parts;
     uint8_t form_count; const SongForm *forms;
+    uint16_t lead_pitch_classes;
 } SongPlan;
 typedef struct {
     uint8_t count, bars_per_part;
@@ -716,6 +717,26 @@ MusicEvent music_next(Music *m) {
     if(part && beat==7) {
         unsigned mask=m->layout->count_attacks ? attacks : m->lead_mask;
         m->part_pos=(m->part_pos+__builtin_popcount(mask)+part->rotate)%part->length;
+    }
+    if(phrase->song && phrase->song->lead_pitch_classes) {
+        unsigned root=roots[m->family][0]%12;
+        unsigned relative=phrase->song->lead_pitch_classes;
+        unsigned allowed=((relative<<root)|(relative>>(12-root)))&0xfffu;
+        unsigned chord=allowed & masks[m->family][m->chord];
+        if(chord && (beat%4==0 || a->kind==ARPEGGIO)) allowed=chord;
+        unsigned desired_note=e.melody;
+        if(!(allowed & (1u<<(desired_note%12)))) {
+            for(unsigned distance=1;distance<=6;distance++) {
+                if(allowed & (1u<<((desired_note-distance)%12))) {
+                    e.melody=desired_note-distance;
+                    break;
+                }
+                if(allowed & (1u<<((desired_note+distance)%12))) {
+                    e.melody=desired_note+distance;
+                    break;
+                }
+            }
+        }
     }
     e.melody+=m->transpose;
     e.bass+=m->transpose;

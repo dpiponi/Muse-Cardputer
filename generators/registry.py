@@ -40,6 +40,11 @@ CATALOG = (
     ('retired.goth', 'Goth', 112, ('dark_drive', 'shadow_melody', 'goth_sequence')),
     ('prog_rock', 'Prog Rock', 112, ('seventh_gear', 'glass_atlas', 'rotary_engine')),
     ('jungle', 'Jungle', 168, ('black_canopy', 'night_thermals', 'sound_system')),
+    ('space_rock', 'Space Rock', 112, ('solar_convoy', 'gravity_well', 'carrier_wave')),
+    ('radiophonic', 'Radiophonic', 96, ('silvering', 'signal_box', 'paper_satellites')),
+    ('space_disco', 'Space Disco', 126, ('mirrorball_orbit', 'laser_parade', 'zero_g_ballroom')),
+    ('synth_prog', 'Synth Prog', 107, ('black_relay', 'pressure_front', 'red_horizon')),
+    ('weightless', 'Weightless', 140, ('orbital_estates', 'jade_architecture', 'empty_megacity')),
 )
 GENRES = tuple((package, files) for package, _, _, files in CATALOG)
 PROFILES = tuple((label, bpm) for _, label, bpm, _ in CATALOG)
@@ -202,6 +207,7 @@ def compile_song(song, script, lines, prefix):
         lines.append(f"static const {c_type} {name}[]={array(values)};")
         fields.extend((len(values), name))
     fields.extend(compile_forms(song, lines, prefix))
+    fields.append(sum(1 << note for note in song.lead_pitch_classes))
     lines.append(f"static const SongPlan {prefix}_song={array(fields)};")
     return "&" + prefix + "_song"
 
@@ -560,7 +566,9 @@ def playback(script, choice, parts=None):
     effects = array([fx.chorus, fx.phaser, fx.echo, fx.reverb, fx.tremolo,
                      fx.saturation, fx.dotted, fx.tremolo_beats, int(fx.bass_drive),
                      int(fx.slow_sweep), fx.echo_mix, fx.reverb_mix, route, order, *feedback, fx.mix,
-                     repeated_mask(fx.throws or "xxxxxxxx"), ride, len(fx.ride), fx.damping, *loop])
+                     repeated_mask(fx.throws or "xxxxxxxx"), ride, len(fx.ride), fx.damping, *loop,
+                     fx.bend.amount if fx.bend else 0, fx.bend.every if fx.bend else 0,
+                     fx.reverb_decay])
     hits = [0, 0, 0]
     if isinstance(p.drums, Metal):
         steel = "." * 16 if hasattr(script, "steel_phrases") else script.steel

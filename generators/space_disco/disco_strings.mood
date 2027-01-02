@@ -1,0 +1,7 @@
+title("Disco strings")
+tone = knob("Tone", default=0.106, minimum=0.074, maximum=0.138)
+drift = knob("Detune", default=0.044, minimum=-0.065, maximum=0.085)
+string = soft_saw(freq=transpose(pitch, drift))
+warm = one_pole(signal=string, amount=tone)
+bloom = adsr(gate=gate, attack=0.14, decay=0.38, sustain=0.82, release=0.31)
+output(warm * bloom)
